@@ -145,6 +145,8 @@ details.tip code{background:var(--card);padding:1px 6px;border-radius:6px}
 <label class="f">등장인물 (이름 · 성격이나 특징)</label>
 <div id="chars"></div>
 <button class="add" id="addChar">+ 인물 추가</button>
+<label class="f" for="story" style="margin-top:16px">간단한 줄거리 (어떤 이야기인지 2~3문장으로)</label>
+<textarea id="story" rows="3" style="resize:vertical;line-height:1.7" placeholder="예: 반장 지아가 우유 하나가 없어진 것을 알아챈다. 범인을 찾다 보니 우유를 싫어하는 민수가 숨긴 것이었다."></textarea>
 </div>
 
 <div class="panel">
@@ -224,8 +226,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const KEY='geukbon-v2';
 
-function sample(){return{title:'사라진 우유',num:'',isSample:true,chars:[{name:'민수',desc:'장난꾸러기, 우유를 싫어함'},{name:'지아',desc:'꼼꼼한 반장'},{name:'선생님',desc:'다정하지만 눈치가 빠름'}],scenes:[{when:'월요일 아침',where:'교실',text:'아침 햇살이 비치는 교실에 우유 상자가 놓여 있다. 지아가 우유 개수를 세다가 고개를 갸웃거렸다. 지아는 우유가 하나 없어졌다고 크게 외쳤다. 민수는 슬그머니 사물함 쪽으로 걸어갔다. 지아는 민수에게 뭐 숨겼냐고 물었다. 민수는 손을 등 뒤로 감추며 아무것도 아니라고 대답했다.'},{when:'잠시 뒤',where:'교실',text:'선생님이 교실 문을 열고 들어왔다. 선생님은 미소를 지으며 무슨 일이냐고 물었다. 지아가 민수가 뭘 숨겼다고 하자 민수는 우유가 싫어서 그랬다고 말했다. 선생님은 민수에게 솔직하게 말해 줘서 고맙다고 말했다. 민수는 다음부터는 꼭 마시겠다고 약속했다.'}],locked:false,script:null,hl:''}}
-function blank(){return{title:'',num:'',isSample:false,chars:[{name:'',desc:''},{name:'',desc:''}],scenes:[{when:'',where:'',text:''}],locked:false,script:null,hl:''}}
+function sample(){return{title:'사라진 우유',story:'반장 지아가 우유 하나가 없어진 것을 알아챈다. 범인을 찾다 보니 우유를 싫어하는 민수가 숨긴 것이었고, 민수는 선생님께 솔직하게 말한다.',num:'',isSample:true,chars:[{name:'민수',desc:'장난꾸러기, 우유를 싫어함'},{name:'지아',desc:'꼼꼼한 반장'},{name:'선생님',desc:'다정하지만 눈치가 빠름'}],scenes:[{when:'월요일 아침',where:'교실',text:'아침 햇살이 비치는 교실에 우유 상자가 놓여 있다. 지아가 우유 개수를 세다가 고개를 갸웃거렸다. 지아는 우유가 하나 없어졌다고 크게 외쳤다. 민수는 슬그머니 사물함 쪽으로 걸어갔다. 지아는 민수에게 뭐 숨겼냐고 물었다. 민수는 손을 등 뒤로 감추며 아무것도 아니라고 대답했다.'},{when:'잠시 뒤',where:'교실',text:'선생님이 교실 문을 열고 들어왔다. 선생님은 미소를 지으며 무슨 일이냐고 물었다. 지아가 민수가 뭘 숨겼다고 하자 민수는 우유가 싫어서 그랬다고 말했다. 선생님은 민수에게 솔직하게 말해 줘서 고맙다고 말했다. 민수는 다음부터는 꼭 마시겠다고 약속했다.'}],locked:false,script:null,hl:''}}
+function blank(){return{title:'',story:'',num:'',isSample:false,chars:[{name:'',desc:''},{name:'',desc:''}],scenes:[{when:'',where:'',text:''}],locked:false,script:null,hl:''}}
 let S;
 function save(){if(docRef)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadLS(){try{const v=JSON.parse(localStorage.getItem(KEY));return v&&v.scenes?v:null}catch(e){return null}}
@@ -442,7 +444,7 @@ const ONLINE=()=>!!docRef;
 const arr=v=>Array.isArray(v)?v.filter(x=>x!=null):(v&&typeof v==='object'?Object.keys(v).sort((a,b)=>a-b).map(k=>v[k]):[]);
 function norm(d){
   d=d||{};
-  const o={title:d.title||'',num:'',isSample:false,hl:'',locked:!!d.locked,
+  const o={title:d.title||'',story:d.story||'',num:'',isSample:false,hl:'',locked:!!d.locked,
     chars:arr(d.chars).map(c=>({name:c.name||'',desc:c.desc||''})),
     scenes:arr(d.scenes).map(s=>({when:s.when||'',where:s.where||'',text:s.text||''})),
     script:d.script?arr(d.script).map(s=>({when:s.when||'',where:s.where||'',lines:arr(s.lines).map(l=>({t:l.t||'j',who:l.who||'',g:!!l.g,dir:l.dir||'',x:l.x||''}))})):null};
@@ -467,12 +469,13 @@ function drawScenes(){
   $('scenes').innerHTML=S.scenes.map((s,i)=>`<div class="sc"><div class="sch"><h3>장면 ${i+1}</h3>${S.scenes.length>1?`<button class="x" data-ds="${i}" aria-label="장면 지우기">×</button>`:''}</div><div class="two"><div><label class="f" for="w${i}">때</label><input id="w${i}" data-s="${i}" data-k="when" value="${esc(s.when)}" placeholder="예: 어느 봄날 오후"></div><div><label class="f" for="p${i}">곳</label><input id="p${i}" data-s="${i}" data-k="where" value="${esc(s.where)}" placeholder="예: 학교 운동장"></div></div><label class="f" for="t${i}" style="margin-top:10px">이야기</label><textarea id="t${i}" data-s="${i}" data-k="text" placeholder='예: 운동장에 아이들이 모여 있다. 민수는 지아에게 같이 놀자고 말했다. 지아는 좋다고 대답했다.'>${esc(s.text)}</textarea></div>`).join('');
 }
 function drawInputs(){
-  $('title').value=S.title;drawChars();drawScenes();
+  $('title').value=S.title;$('story').value=S.story||'';drawChars();drawScenes();
   $('sampleNote').style.display=S.isSample&&!ONLINE()?'':'none';
 }
 $('inp').addEventListener('input',e=>{
   const el=e.target,k=el.dataset.k;
   if(el.id==='title'){S.title=el.value;put('title',S.title)}
+  else if(el.id==='story'){S.story=el.value;put('story',S.story)}
   else if(el.dataset.c!=null){S.chars[+el.dataset.c][k]=el.value;put(`chars/${el.dataset.c}/${k}`,el.value)}
   else if(el.dataset.s!=null){S.scenes[+el.dataset.s][k]=el.value;put(`scenes/${el.dataset.s}/${k}`,el.value)}
   else return;
@@ -500,10 +503,10 @@ function confirm2(b,msg){
 function paperHTML(ed,hlName,by){
   const sc=current(),ns=names(),chars=S.chars.filter(c=>c.name.trim());
   const total=sc.reduce((a,s)=>a+s.lines.length,0);
-  if(!total&&!S.title.trim())return'<div class="empty">왼쪽에 이야기를 쓰면 여기에 극본이 생겨요.</div>';
+  if(!total&&!S.title.trim()&&!(S.story||'').trim())return'<div class="empty">왼쪽에 이야기를 쓰면 여기에 극본이 생겨요.</div>';
   const whens=[...new Set(sc.map(s=>s.when.trim()).filter(Boolean))].join(', ');
   const wheres=[...new Set(sc.map(s=>s.where.trim()).filter(Boolean))].join(', ');
-  let h=`<div class="ttl">${esc(S.title.trim()||'제목 없음')}</div><div class="by">${by?esc(by):'&nbsp;'}</div><div class="meta"><div><b>때</b><span>${esc(whens||'—')}</span></div><div><b>곳</b><span>${esc(wheres||'—')}</span></div><div><b>나오는 사람들</b><span>${chars.map(c=>esc(c.name.trim())+(c.desc.trim()?` <span class="dir">(${esc(c.desc.trim())})</span>`:'')).join(', ')||'—'}</span></div></div>`;
+  let h=`<div class="ttl">${esc(S.title.trim()||'제목 없음')}</div><div class="by">${by?esc(by):'&nbsp;'}</div><div class="meta"><div><b>때</b><span>${esc(whens||'—')}</span></div><div><b>곳</b><span>${esc(wheres||'—')}</span></div>${(S.story||'').trim()?`<div><b>줄거리</b><span>${esc(S.story.trim())}</span></div>`:''}<div><b>나오는 사람들</b><span>${chars.map(c=>esc(c.name.trim())+(c.desc.trim()?` <span class="dir">(${esc(c.desc.trim())})</span>`:'')).join(', ')||'—'}</span></div></div>`;
   sc.forEach((s,si)=>{
     h+=`<div class="scene">${sc.length>1?`장면 ${si+1}`:'장면'}<small>${[s.when,s.where].map(v=>v.trim()).filter(Boolean).map(esc).join(' · ')}</small></div>`;
     s.lines.forEach((l,li)=>{
@@ -569,6 +572,7 @@ function asText(by){
   const o=[S.title.trim()||'제목 없음'];if(by)o.push(by);o.push('');
   o.push('때: '+([...new Set(sc.map(s=>s.when.trim()).filter(Boolean))].join(', ')||'-'));
   o.push('곳: '+([...new Set(sc.map(s=>s.where.trim()).filter(Boolean))].join(', ')||'-'));
+  if((S.story||'').trim())o.push('줄거리: '+S.story.trim());
   o.push('나오는 사람들: '+chars.map(c=>c.name.trim()+(c.desc.trim()?`(${c.desc.trim()})`:'')).join(', '));
   sc.forEach((s,i)=>{
     o.push('',`[장면 ${i+1}] `+[s.when,s.where].map(v=>v.trim()).filter(Boolean).join(' · '));
@@ -608,12 +612,14 @@ function applyRemote(d){
   if(ae&&ae.dataset&&(ae.dataset.c!=null||ae.dataset.s!=null)&&ae.closest('#inp'))keep={c:ae.dataset.c,s:ae.dataset.s,k:ae.dataset.k,v:ae.value,a:ae.selectionStart,b:ae.selectionEnd};
   const hl=S.hl;S=d;S.hl=hl;
   if(ae&&ae.id==='title')S.title=ae.value;
+  if(ae&&ae.id==='story')S.story=ae.value;
   if(keep){if(keep.c!=null&&S.chars[keep.c])S.chars[keep.c][keep.k]=keep.v;if(keep.s!=null&&S.scenes[keep.s])S.scenes[keep.s][keep.k]=keep.v}
   if(structural){
     drawChars();drawScenes();
     if(keep){const el=document.querySelector(keep.c!=null?`#chars [data-c="${keep.c}"][data-k="${keep.k}"]`:`#scenes [data-s="${keep.s}"][data-k="${keep.k}"]`);if(el){el.focus();try{el.setSelectionRange(keep.a,keep.b)}catch(e){}}}
   }else{
     if(ae!==$('title'))$('title').value=S.title;
+    if(ae!==$('story'))$('story').value=S.story||'';
     document.querySelectorAll('#chars input').forEach(el=>{if(el!==ae)el.value=S.chars[+el.dataset.c]?.[el.dataset.k]??''});
     document.querySelectorAll('#scenes [data-s]').forEach(el=>{if(el!==ae)el.value=S.scenes[+el.dataset.s]?.[el.dataset.k]??''});
   }
