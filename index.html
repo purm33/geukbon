@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>극본 공방</title>
+<meta name="claude:search" content="학생이 모둠별로 함께 이야기를 장면별로 구상해 쓰면 해설, 지문, 대사가 갖춰진 극본 형식으로 자동으로 바꿔 주는 초등 국어 수업용 도구입니다. 따옴표 없이 줄거리를 줄글로 써도 '~자고 말했다' 같은 문장을 대사로 바꾸고 누가 말했는지 찾아 대본을 만들며, 다듬기 모드에서 고치거나 역할별로 대사를 표시해 연극 연습에 쓸 수 있습니다. 붉은 무대 막 아래 흰 대본 종이 모양입니다. 선생님 화면에서 방 번호를 만들고 모둠별 극본을 모아 볼 수 있습니다. 대본 만들기, 연극 대본 변환기라고도 부릅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4eee9,#140d0f);--card:light-dark(#fff,#221719);--ink:light-dark(#22161a,#f3e9ea);--mute:light-dark(#6d5a5f,#b9a6aa);--line:light-dark(#e4d6d8,#3b2a2e);--red:#9b1b30;--red2:light-dark(#9b1b30,#e05a70);--gold:#ffcf4a;--hl:light-dark(#fff2bf,#4a3b10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,textarea,select{font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff;position:relative;padding:26px 16px 46px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:28px;background:radial-gradient(circle at 50% 0,var(--red) 18px,transparent 19px) 0 0/44px 28px repeat-x,var(--bg);}
+.hin{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(34px,6vw,52px)}
+header h1 b{color:var(--gold);font-weight:400}
+header p{margin:6px 0 0;opacity:.92;max-width:60ch}
+.steps{display:flex;gap:8px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.steps span{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px}
+.steps span:last-child{background:var(--gold);color:#3a1a0a}
+.where{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700}
+.where b{background:var(--gold);color:#3a1a0a;border-radius:99px;padding:6px 16px;font-size:18px}
+.where button{background:rgba(255,255,255,.16);color:#fff;min-height:40px}
+.where .on{font-size:14px;opacity:.9;font-weight:400}
+</style>
+<header><div class="hin">
+<div><h1>극본 <b>공방</b></h1><p>따옴표 없이 줄거리만 줄글로 써도 돼요. 쓰는 동안 오른쪽에서 해설·지문·대사가 있는 극본으로 바로 바뀌어요.</p></div>
+<div class="steps" id="steps"><span>① 인물 정하기</span><span>② 이야기 쓰기</span><span>③ 극본 다듬기</span></div>
+<div class="where" id="where" hidden></div>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:8px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:960px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#out{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel+.panel{margin-top:16px}
+.panel h2{font-size:24px;margin-bottom:12px;color:var(--red2)}
+label.f{display:block;font-weight:700;font-size:14px;margin:0 0 4px;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:10px}
+.chr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,4fr) 44px;gap:8px;margin-bottom:8px}
+.x{background:transparent;color:var(--mute);padding:0;width:44px;font-size:20px}
+.x:hover{color:var(--red2)}
+.add{background:light-dark(#f6e3e6,#3a2025);color:var(--red2)}
+.sc{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.sch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sch h3{font-size:20px}
+.sc textarea{min-height:190px;resize:vertical;line-height:1.7;margin-top:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+details.tip{background:light-dark(#fff7d6,#2c2410);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+details.tip summary{cursor:pointer;font-weight:700;min-height:28px}
+details.tip ol{margin:8px 0 2px;padding-left:20px}
+details.tip code{background:var(--card);padding:1px 6px;border-radius:6px}
+.note{font-size:13px;color:var(--mute);margin:4px 0 12px}
+</style>
+<style>
+.gate{max-width:640px;margin:0 auto;padding:12px 16px 48px}
+.gate .panel{padding:24px}
+.code{font-size:32px;letter-spacing:.3em;text-align:center;font-weight:700;padding:12px}
+.gp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 16px}
+.gp button{min-height:84px;font-family:Jua,sans-serif;font-size:26px;background:light-dark(#f6e3e6,#3a2025);color:var(--red2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.gp button small{font-family:"Noto Sans KR",sans-serif;font-size:13px;color:var(--mute);font-weight:400;margin-top:4px}
+.gp button.sel{background:var(--red);color:#fff}.gp button.sel small{color:#ffe1e6}
+.big{width:100%;min-height:56px;font-size:20px}
+.msg{min-height:1.6em;color:var(--red2);font-weight:700;text-align:center;margin:10px 0 0}
+</style>
+<section class="gate" id="join" hidden>
+<div class="panel">
+<h2>모둠으로 들어가기</h2>
+<label class="f" for="jCode">방 번호 (선생님 화면에 있어요)</label>
+<input id="jCode" class="code" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
+<label class="f" style="margin-top:16px">우리 모둠</label>
+<div class="gp" id="jGroups"></div>
+<button class="pri big" id="jGo">들어가기</button>
+<p class="msg" id="jMsg"></p>
+</div>
+</section>
+
+<style>
+.tch{max-width:1240px;margin:0 auto;padding:8px 16px 48px}
+.thead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:18px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 22px;text-align:center}
+.room small{display:block;color:var(--mute);font-size:13px}
+.room b{font-family:Jua,sans-serif;font-size:clamp(44px,8vw,72px);font-weight:400;letter-spacing:.12em;color:var(--red2);line-height:1}
+.addr{flex:1 1 280px;color:var(--mute);font-size:15px}
+.addr code{color:var(--ink);font-size:16px;overflow-wrap:anywhere}
+.tbtn{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;text-align:left;font-weight:400;display:block;width:100%;min-height:0;cursor:pointer}
+.gc:hover{border-color:var(--red2)}
+.gc h3{font-size:24px;color:var(--red2);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.gc h3 small{font-family:"Noto Sans KR",sans-serif;font-size:13px;color:var(--mute)}
+.gc .t{font-family:Jua,sans-serif;font-size:21px;margin:6px 0 4px}
+.gc .st{font-size:13px;color:var(--mute);margin-bottom:8px}
+.gc .pv{font-family:"Nanum Myeongjo",serif;font-size:14px;line-height:1.65;max-height:9.5em;overflow:hidden;border-top:1px solid var(--line);padding-top:8px;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.gc.none{opacity:.55}
+.badge{display:inline-block;background:var(--gold);color:#3a1a0a;border-radius:99px;font-size:12px;padding:1px 8px;font-weight:700;margin-left:6px}
+.view{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto}
+.view .in{max-width:900px;margin:0 auto;padding:12px 16px 48px}
+.view .paper{background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:clamp(17px,1.6vw,22px)}
+</style>
+<section class="tch" id="tch" hidden>
+<div id="tStart" class="gate" style="padding:0">
+<div class="panel"><h2>선생님 화면</h2><p>방을 만들면 4자리 방 번호가 생겨요. 학생들은 학생 주소에서 방 번호와 모둠을 고르고 들어와요.</p>
+<button class="pri big" id="tNew">새 방 만들기</button>
+<button class="sec big" id="tOld" style="margin-top:10px" hidden></button>
+<p class="msg" id="tMsg"></p></div>
+</div>
+<div id="tRoom" hidden>
+<div class="thead">
+<div class="room"><small>방 번호</small><b id="tCode"></b></div>
+<div class="addr">학생 주소<br><code id="tAddr"></code></div>
+<div class="tbtn"><button class="sec" id="tCopyAll">모든 모둠 극본 복사</button><button class="sec" id="tNew2">새 방</button><button class="sec" id="tDel">방 지우기</button></div>
+</div>
+<div class="cards" id="tCards"></div>
+<p class="note" style="margin-top:14px">모둠 카드를 누르면 극본을 크게 볼 수 있어요. 수업이 끝나면 '방 지우기'로 기록을 지워 주세요.</p>
+</div>
+<div class="view" id="tView" hidden><div class="in">
+<div class="bar" style="border-radius:16px;border:1px solid var(--line);margin-bottom:12px"><h2 id="vTitle"></h2>
+<select id="vHl" aria-label="역할 표시"><option value="">역할 표시 없음</option></select>
+<button class="sec" id="vPrev">◀</button><button class="sec" id="vNext">▶</button>
+<button class="pri" id="vCopy">복사</button><button class="sec" id="vClose">닫기</button></div>
+<div class="paper" id="vPaper"></div>
+</div></div>
+</section>
+
+<main id="main">
+<section id="inp">
+<div class="panel">
+<h2>① 작품과 등장인물</h2>
+<label class="f" for="title">제목</label><input id="title" placeholder="극본 제목" style="margin-bottom:14px">
+<label class="f">등장인물 (이름 · 성격이나 특징)</label>
+<div id="chars"></div>
+<button class="add" id="addChar">+ 인물 추가</button>
+</div>
+
+<div class="panel">
+<h2>② 장면별 이야기</h2>
+<details class="tip" open><summary>이렇게 쓰면 극본으로 잘 바뀌어요</summary>
+<ol>
+<li>따옴표 없이 줄거리를 줄글로 쭉 써요.</li>
+<li>인물이 한 말은 <b>~자고 / ~냐고 / ~다고 / ~라고 + 말했다·물었다·대답했다</b>로 써요.<br><code>민수는 지아에게 같이 놀자고 말했다.</code> → <code>민수: (지아에게) 같이 놀자!</code></li>
+<li>누가 말했는지 인물 이름을 꼭 넣어요.</li>
+<li>대사가 나오기 전의 이야기는 <b>해설</b>이 되고, 대사 사이의 행동은 <b>지문</b>이 돼요.</li>
+<li>때나 곳이 바뀌면 장면을 하나 더 추가해요. 따옴표를 써도 바뀌어요.</li>
+</ol></details>
+<div id="scenes"></div>
+<button class="add" id="addScene">+ 장면 추가</button>
+</div>
+<p class="note" id="sampleNote">처음 보이는 내용은 예시예요. <button class="add" id="clear" style="min-height:36px;padding:0 12px">새로 쓰기</button></p>
+</section>
+
+<style>
+#out{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2;border-radius:16px 16px 0 0}
+.bar h2{font-size:24px;color:var(--red2);margin-right:auto}
+.pri{background:var(--red);color:#fff}
+.sec{background:light-dark(#efe6e7,#33262a)}
+.bar select{width:auto;min-height:44px;padding:6px 10px}
+.status{padding:10px 18px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
+.status b{color:var(--red2)}
+.paper{padding:22px clamp(16px,4vw,40px) 34px;font-family:"Nanum Myeongjo",serif;font-size:17px;line-height:1.8}
+.paper .ttl{text-align:center;font-family:Jua,sans-serif;font-size:clamp(28px,4vw,40px);margin:4px 0 4px}
+.paper .by{text-align:center;color:var(--mute);font-size:14px;margin-bottom:16px;font-family:"Noto Sans KR",sans-serif}
+.meta{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:18px}
+.meta div{display:grid;grid-template-columns:7.5em minmax(0,1fr)}
+.meta b,.who{font-weight:700}
+.scene{margin:22px 0 8px;font-family:Jua,sans-serif;font-size:21px;color:var(--red2);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.scene small{font-family:"Noto Sans KR",sans-serif;font-size:14px;color:var(--mute)}
+.ln{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:4px 10px;padding:4px 6px;border-radius:8px;align-items:start}
+.ln.on{background:var(--hl)}
+.ln.h .bd{background:light-dark(#f7f1f2,#2a1d20);border-radius:8px;padding:6px 10px}
+.ln.j .bd{color:var(--mute);font-style:italic}
+.who{color:var(--ink)}
+.who.g{text-decoration:underline dotted var(--red2) 2px;text-underline-offset:4px}
+.who.q{color:var(--red2)}
+.dir{color:var(--mute)}
+.ln select{font-family:"Noto Sans KR",sans-serif;font-size:15px;padding:4px 6px;min-height:36px}
+[contenteditable]{border-radius:6px;padding:0 3px;outline:1px dashed transparent}
+.edit [contenteditable]{outline-color:var(--line)}
+[contenteditable][data-ph]:empty::before{content:attr(data-ph);color:var(--mute);opacity:.6}
+.tools{display:none;gap:2px}
+.edit .tools{display:flex}
+.tools button{min-height:36px;width:36px;padding:0;background:transparent;color:var(--mute);font-size:18px}
+.empty{color:var(--mute);text-align:center;padding:40px 0;font-family:"Noto Sans KR",sans-serif}
+.addl{display:none;margin:6px 0 0 6px;min-height:36px;font-family:"Noto Sans KR",sans-serif;font-size:14px}
+.edit .addl{display:inline-block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(max-width:600px){.ln{grid-template-columns:minmax(0,1fr) auto}.ln .who{grid-column:1}.ln .bd{grid-column:1/-1}.meta div{grid-template-columns:6em minmax(0,1fr)}}
+</style>
+<section id="out" aria-label="극본">
+<div class="bar">
+<h2>③ 극본</h2>
+<select id="hl" aria-label="역할 표시"><option value="">역할 표시 없음</option></select>
+<button class="sec" id="mode">✏️ 다듬기</button>
+<button class="pri" id="copy">복사</button>
+<button class="sec" id="dl">내려받기</button>
+</div>
+<div class="status" id="status"></div>
+<div class="paper" id="paper"></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const KEY='geukbon-v2';
+
+function sample(){return{title:'사라진 우유',num:'',isSample:true,chars:[{name:'민수',desc:'장난꾸러기, 우유를 싫어함'},{name:'지아',desc:'꼼꼼한 반장'},{name:'선생님',desc:'다정하지만 눈치가 빠름'}],scenes:[{when:'월요일 아침',where:'교실',text:'아침 햇살이 비치는 교실에 우유 상자가 놓여 있다. 지아가 우유 개수를 세다가 고개를 갸웃거렸다. 지아는 우유가 하나 없어졌다고 크게 외쳤다. 민수는 슬그머니 사물함 쪽으로 걸어갔다. 지아는 민수에게 뭐 숨겼냐고 물었다. 민수는 손을 등 뒤로 감추며 아무것도 아니라고 대답했다.'},{when:'잠시 뒤',where:'교실',text:'선생님이 교실 문을 열고 들어왔다. 선생님은 미소를 지으며 무슨 일이냐고 물었다. 지아가 민수가 뭘 숨겼다고 하자 민수는 우유가 싫어서 그랬다고 말했다. 선생님은 민수에게 솔직하게 말해 줘서 고맙다고 말했다. 민수는 다음부터는 꼭 마시겠다고 약속했다.'}],locked:false,script:null,hl:''}}
+function blank(){return{title:'',num:'',isSample:false,chars:[{name:'',desc:''},{name:'',desc:''}],scenes:[{when:'',where:'',text:''}],locked:false,script:null,hl:''}}
+let S;
+function save(){if(docRef)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function loadLS(){try{const v=JSON.parse(localStorage.getItem(KEY));return v&&v.scenes?v:null}catch(e){return null}}
+
+/* ---------- 변환 규칙 ---------- */
+const H0=0xAC00;
+const jong=c=>(c.charCodeAt(0)-H0)%28;
+const ADJ=/(좋|많|작|넓|높|낮|싫|없|같|괜찮|늦|적|짧|길|멀|밝|깊|얕|굵|얇)(었|았)다$/;
+const RULES=[[/있었다$/,'있다'],[/없었다$/,'없다'],[/하였다$/,'한다'],[/했다$/,'한다'],[/했어요$/,'한다'],[/(되었|됐)다$/,'된다'],[/이었다$/,'이다'],[/갔다$/,'간다'],[/왔다$/,'온다'],[/(보았|봤)다$/,'본다'],[/보였다$/,'보인다'],[/(주었|줬)다$/,'준다'],[/렸다$/,'린다'],[/졌다$/,'진다'],[/쳤다$/,'친다'],[/섰다$/,'선다'],[/냈다$/,'낸다'],[/겼다$/,'긴다'],[/혔다$/,'힌다'],[/웠다$/,'운다'],[/셨다$/,'신다'],[/켰다$/,'킨다']];
+function present(t){
+  t=t.replace(/[.\s]+$/,'');
+  if(ADJ.test(t))return t.replace(ADJ,'$1다');
+  for(const[r,s]of RULES)if(r.test(t))return t.replace(r,s);
+  const m=t.match(/([가-힣])(었|았)다$/);
+  if(m){const c=m[1],j=jong(c);if(j===8)return t.slice(0,-3)+String.fromCharCode(c.charCodeAt(0)-8+4)+'다';if(j>0)return t.slice(0,-3)+c+'는다'}
+  return t;
+}
+const MYEO=[[/(하였|했)다$/,'하며'],[/지었다$/,'지으며'],[/저었다$/,'저으며'],[/나았다$/,'나으며'],[/갔다$/,'가며'],[/왔다$/,'오며'],[/(보았|봤)다$/,'보며'],[/(주었|줬)다$/,'주며'],[/렸다$/,'리며'],[/졌다$/,'지며'],[/쳤다$/,'치며'],[/섰다$/,'서며'],[/냈다$/,'내며'],[/겼다$/,'기며'],[/혔다$/,'히며'],[/웠다$/,'우며'],[/켰다$/,'키며'],[/였다$/,'이며'],[/했어요$/,'하며'],[/한다$/,'하며']];
+function myeo(t){
+  t=t.replace(/[.\s]+$/,'');
+  for(const[r,s]of MYEO)if(r.test(t))return t.replace(r,s);
+  let m=t.match(/([가-힣])(었|았)다$/);
+  if(m){const c=m[1],j=jong(c);if(j===8)return t.slice(0,-3)+c+'며';if(j>0)return t.slice(0,-3)+c+'으며'}
+  m=t.match(/([가-힣])는다$/);
+  if(m&&jong(m[1])>0)return t.slice(0,-3)+m[1]+'으며';
+  return t;
+}
+const TAIL=/\s*(이?라고|하고|하며|라며)?\s*(크게\s*|작게\s*)?(말했다|말하였다|말한다|말했어요|물었다|물어보았다|물어봤다|묻는다|대답했다|대답하였다|대답한다|외쳤다|외친다|소리쳤다|소리친다|소리를\s?질렀다|속삭였다|속삭인다|중얼거렸다|중얼거린다|생각했다|생각한다|했다|한다|했어요)$/;
+const SAYEND=/(말했다|말하였다|물었다|대답했다|외쳤다|소리쳤다|속삭였다|중얼거렸다|말했어요)$/;
+const PART='(이가|이는|이도|이랑|가|는|은|이|도|랑)?';
+function names(){return S.chars.map(c=>c.name.trim()).filter(Boolean).sort((a,b)=>b.length-a.length)}
+function findWho(t){
+  let best=null,bi=1e9;
+  for(const n of names()){const i=t.indexOf(n);if(i>=0&&i<bi){bi=i;best=n}}
+  return best;
+}
+function addressee(words){
+  for(const n of names()){if(new RegExp(reEsc(n)+'(야|아|씨|님|,|!)').test(words))return n}
+  return null;
+}
+function tone(t){
+  if(/소리쳤|외쳤|소리\s?를?\s?질렀/.test(t))return'큰 소리로';
+  if(/속삭/.test(t))return'작은 소리로';
+  if(/중얼거/.test(t))return'혼잣말로';
+  return'';
+}
+function cleanDir(t,who){
+  if(who)t=t.replace(new RegExp(reEsc(who)+PART+'\\s*'),'');
+  t=t.replace(/¤/g,' ').replace(/\s+/g,' ').replace(/[.!?]+$/,'').trim();
+  const tn=tone(t);
+  t=t.replace(/^(이?라고|하고|하며|라며)\s*/,'').replace(TAIL,'').replace(/^(이?라고|하고|하며|라며)\s*/,'').replace(/[,\s]+$/,'').trim();
+  if(t)t=myeo(t);
+  return[tn,t].filter(Boolean).join(', ');
+}
+function splitSent(text){
+  const out=[];let cur='',q=null;
+  const push=()=>{if(cur.trim())out.push(cur.trim());cur='';q=null};
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(c==='\n'){push();continue}
+    if(q){cur+=c;if(c===q)q=null;continue}
+    if((c==='"'||c==="'")){const nl=text.indexOf('\n',i+1),cl=text.indexOf(c,i+1);if(cl>0&&(nl<0||cl<nl)){q=c;cur+=c;continue}}
+    cur+=c;
+    if(/[.!?]/.test(c)){let j=i+1;while(j<text.length&&/[.!?]/.test(text[j])){cur+=text[j];j++}i=j-1;if(j>=text.length||/\s/.test(text[j]))push()}
+  }
+  push();return out;
+}
+function parseScene(raw){
+  const text=splitClauses(String(raw||'').replace(/[“”″]/g,'"').replace(/[‘’]/g,"'"));
+  const L=[];let seenD=false,hist=[];
+  const QRE=/"([^"]*)"|'([^']*)'/g;
+  for(const s of splitSent(text)){
+    const qs=[...s.matchAll(QRE)];
+    if(!qs.length){
+      const n=s.replace(/[.]+$/,'').trim();
+      const last=L[L.length-1];
+      const ind=parseIndirect(n);
+      if(ind){
+        seenD=true;let g=false;
+        if(!ind.who){ind.who=guess(hist,ind.to);g=!!ind.who}
+        L.push({t:'d',who:ind.who||'',g,dir:ind.dir,x:ind.x});
+        hist.push({who:ind.who,to:ind.to});
+        continue;
+      }
+      if(SAYEND.test(n)&&last&&last.t==='d'){
+        const w=findWho(n);
+        if(w&&(last.g||!last.who)){last.who=w;last.g=false}
+        const d=cleanDir(n,w);if(d)last.dir=[last.dir,d].filter(Boolean).join(', ');
+        continue;
+      }
+      const t=seenD?'j':'h',x=present(n);
+      if(last&&last.t===t)last.x+=' '+x+'.';else L.push({t,x:x+'.'});
+      continue;
+    }
+    seenD=true;
+    const marked=s.replace(QRE,'¤');
+    const words=qs.map(m=>(m[1]??m[2]).trim()).join(' ');
+    const thought=qs.every(m=>m[2]!=null);
+    let who=findWho(marked.split('¤')[0])||findWho(marked),g=false;
+    const to=addressee(words);
+    if(!who){who=guess(hist,to);g=!!who}
+    let dir=cleanDir(marked,who);
+    if(thought&&!/속으로/.test(dir))dir=['속으로',dir].filter(Boolean).join(', ');
+    L.push({t:'d',who:who||'',g,dir,x:words});
+    hist.push({who,to});
+  }
+  return L;
+}
+/* 줄글(간접 인용) → 대사 */
+const SAYV=/^(말했다|말하였다|말한다|말했어요|했다|하였다|한다|했어요|물었다|물어보았다|물어봤다|묻는다|대답했다|대답한다|외쳤다|외친다|소리쳤다|소리친다|질렀다|속삭였다|속삭인다|중얼거렸다|중얼거린다|생각했다|생각한다|부탁했다|이야기했다|얘기했다|우겼다|투덜거렸다|투덜댔다|덧붙였다|약속했다|웃었다|울었다|알려\s?주었다|알려줬다)$/;
+const CONN=/^(그러자|그러니까|그래서|그런데|그때|그러나|하지만|그리고|그러면서|결국|다시|그러니|그랬더니|잠시\s?후|곧)$/;
+const syl=c=>{const k=c.charCodeAt(0)-H0;return{jung:Math.floor(k/28)%21,jong:k%28}};
+const aeo=c=>{const j=syl(c).jung;return(j===0||j===8)?'아':'어'};
+function quot(w){
+  if(/(?:느|니)?냐고$/.test(w))return w.replace(/(?:느|니)?냐고$/,'니?');
+  if(/자고$/.test(w))return w.replace(/자고$/,'자!');
+  if(/아니라고$/.test(w))return w.replace(/아니라고$/,'아니야.');
+  const R=[[/하라고$/,'해!'],[/오라고$/,'와!'],[/가라고$/,'가!'],[/보라고$/,'봐!'],[/(주|달)라고$/,'줘!'],[/리라고$/,'려!'],[/시라고$/,'셔!'],[/쉬라고$/,'쉬어!'],[/(^|[^가-힣])?([서자사타내])라고$/,'$2!'],[/이라고$/,'이야.']];
+  for(const[r,s]of R)if(r.test(w))return w.replace(r,s);
+  if(/으라고$/.test(w)){const b=w.slice(0,-3);return b+aeo(b.slice(-1))+'!'}
+  if(/라고$/.test(w))return w.replace(/라고$/,'야.');
+  if(/다고$/.test(w)){
+    const b=w.slice(0,-2),c=b.slice(-1);
+    if(!/[가-힣]/.test(c))return b+'다.';
+    if(syl(c).jong===20)return b+'어.';
+    const IR=[[/하$/,'해'],[/고맙$/,'고마워'],[/반갑$/,'반가워'],[/무섭$/,'무서워'],[/춥$/,'추워'],[/덥$/,'더워'],[/어렵$/,'어려워'],[/쉽$/,'쉬워'],[/귀엽$/,'귀여워'],[/아프$/,'아파'],[/고프$/,'고파'],[/슬프$/,'슬퍼'],[/기쁘$/,'기뻐'],[/예쁘$/,'예뻐'],[/바쁘$/,'바빠'],[/재밌$/,'재밌어']];
+    for(const[r,x]of IR)if(r.test(b))return b.replace(r,x)+'.';
+    if(/(싫|좋|많|없|있|괜찮|같)$/.test(b))return b+aeo(c)+'.';
+    return b+'다.';
+  }
+  return w;
+}
+function endMark(t){return /[.!?]$/.test(t)?t:t+(/(지|까|니|냐|나|래|어때|뭐야|누구야)$/.test(t)?'?':'.')}
+const SPEAKONLY=/^(말했다|말하였다|말한다|말했어요|했다|하였다|한다|했어요|물었다|물어보았다|물어봤다|묻는다|대답했다|대답한다|이야기했다|얘기했다)$/;
+const EXPR=/(웃|울|외치|외쳤|소리|중얼|투덜|한숨|끄덕|박수|손뼉|비명|대꾸|속삭|생각|약속|부탁|소곤|화를|흔들|윙크|눈물|미소)/;
+function parseIndirect(s){
+  const n=s.replace(/[.!?]+$/,'').trim(),W=n.split(/\s+/),v=W[W.length-1];
+  if(W.length<2||!/다$/.test(v))return null;
+  let k=-1,direct=false;
+  for(let i=W.length-2;i>=0;i--){
+    if(/(자고|냐고|라고|다고)$/.test(W[i])&&W[i].length>2){k=i;break}
+    if(W[i]==='하고'||W[i]==='라고'){k=i;direct=true;break}
+  }
+  if(k<0)return null;
+  const tail=W.slice(k+1).join(' ');
+  if(direct&&(k===0||/(을|를|도|만|에|에서|와|과|랑)$/.test(W[k-1])||!(SAYV.test(v)||EXPR.test(tail)||/(아|어|야|지|요|자|까|니|네|래|나|군|걸|해|와|워|봐|줘|돼|[!?~])$/.test(W[k-1]))))return null;
+  const ns=names();let who=null,to=null,wi=-1;
+  const pre=W.slice(0,direct?k:k+1);
+  pre.forEach((w,i)=>{
+    if(i===pre.length-1&&!direct)return;
+    for(const nm of ns){
+      if(!w.startsWith(nm))continue;
+      const r=w.slice(nm.length).replace(/,$/,'');
+      if(!who&&/^(이가|이는|은|는|이|가|도|이도|께서|께서는)?$/.test(r)){who=nm;wi=i;return}
+      if(!to&&/^(에게|한테|보고|께|더러|에게도|한테도)$/.test(r)){to=nm;return}
+    }
+  });
+  const dirs=[],out=[];
+  let cut=-1;
+  pre.forEach((w,i)=>{if(i>wi&&i<pre.length-(direct?0:1)&&/(며|면서|고서|다가|으며|하며|한\s?채|듯이)$/.test(w))cut=i});
+  pre.forEach((w,i)=>{
+    if(i===wi)return;
+    if(to&&w.startsWith(to)&&/(에게|한테|보고|께|더러)(도)?$/.test(w))return;
+    if(CONN.test(w))return;
+    if(i<wi||i<=cut){dirs.push(w);return}
+    out.push(w);
+  });
+  let x;
+  if(direct)x=endMark(out.join(' ').replace(/[,\s]+$/,''));
+  else{out.pop();out.push(quot(W[k]));x=out.join(' ')}
+  if(!x.replace(/[.!?]/g,'').trim())return null;
+  const tn=/생각/.test(tail)?'속으로':tone(tail);
+  const mid=W.slice(k+1,-1);
+  let act;
+  if(tn)act=mid.filter(w=>!/^(크게|작게|조용히|소리를|소리)$/.test(w)).join(' ');
+  else if(SPEAKONLY.test(v))act=mid.join(' ');
+  else act=myeo(tail);
+  const dir=[to?to+'에게':'',tn,dirs.join(' '),act].filter(Boolean).join(', ');
+  return{who,to,x,dir};
+}
+function guess(hist,to){
+  const prev=hist[hist.length-1],cand=[];
+  if(prev&&prev.to)cand.push(prev.to);
+  const dist=[...new Set(hist.map(h=>h.who).filter(Boolean).reverse())];
+  if(dist.length>=2)cand.push(dist[1]);
+  if(dist[0])cand.push(dist[0]);
+  return cand.find(c=>c&&c!==to)||null;
+}
+function splitClauses(t){
+  return t.replace(/((?:자|냐|라|다)고)\s*(하자|했지만|했는데|했더니|하니까|하니|말하자|말했지만|말했더니|묻자|물었지만|물었더니|외치자),?\s*/g,(m,q,c)=>q+' '+(/^(묻|물)/.test(c)?'물었다':/^외/.test(c)?'외쳤다':'말했다')+'.\n');
+}
+function build(){return S.scenes.map(sc=>({when:sc.when,where:sc.where,lines:parseScene(sc.text)}))}
+function current(){return S.locked&&S.script?S.script:build()}
+
+/* ---------- 파이어베이스 (국어 프로젝트 korean-93d09, 저장 칸 scriptRooms) ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyAicFybuNrofm1KR5OmaepIC06Kr-83rSQ",
+  authDomain: "korean-93d09.firebaseapp.com",
+  databaseURL: "https://korean-93d09-default-rtdb.firebaseio.com",
+  projectId: "korean-93d09",
+  storageBucket: "korean-93d09.firebasestorage.app",
+  messagingSenderId: "912659050387",
+  appId: "1:912659050387:web:4d04f232b07f9723a68266"
+};
+const ROOT='scriptRooms',GROUPS=6,STALE=3*24*3600*1000;
+let db=null,offset=0;
+try{if(window.firebase&&firebase.initializeApp){firebase.initializeApp(firebaseConfig);db=firebase.database();db.ref('.info/serverTimeOffset').on('value',s=>offset=s.val()||0)}}catch(e){db=null}
+const now=()=>Date.now()+offset;
+const TEACHER=location.hash==='#teacher';
+const CID=Math.random().toString(36).slice(2,10);
+let ROOM=null,GRP=null,docRef=null,pending=false;
+const ONLINE=()=>!!docRef;
+
+const arr=v=>Array.isArray(v)?v.filter(x=>x!=null):(v&&typeof v==='object'?Object.keys(v).sort((a,b)=>a-b).map(k=>v[k]):[]);
+function norm(d){
+  d=d||{};
+  const o={title:d.title||'',num:'',isSample:false,hl:'',locked:!!d.locked,
+    chars:arr(d.chars).map(c=>({name:c.name||'',desc:c.desc||''})),
+    scenes:arr(d.scenes).map(s=>({when:s.when||'',where:s.where||'',text:s.text||''})),
+    script:d.script?arr(d.script).map(s=>({when:s.when||'',where:s.where||'',lines:arr(s.lines).map(l=>({t:l.t||'j',who:l.who||'',g:!!l.g,dir:l.dir||'',x:l.x||''}))})):null};
+  if(!o.chars.length)o.chars=[{name:'',desc:''}];
+  if(!o.scenes.length)o.scenes=[{when:'',where:'',text:''}];
+  if(o.locked&&!o.script)o.locked=false;
+  return o;
+}
+function withDoc(d,f){const o=S;S=d;try{return f()}finally{S=o}}
+function put(path,val){
+  if(!docRef)return;
+  docRef.child(path).set(val===undefined?null:val).catch(()=>toast('저장이 안 돼요. 선생님께 알려 주세요'));
+  docRef.child('at').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});
+}
+const byLine=()=>GRP?GRP+'모둠 지음':'';
+
+/* ---------- 입력 화면 ---------- */
+function drawChars(){
+  $('chars').innerHTML=S.chars.map((c,i)=>`<div class="chr"><input data-c="${i}" data-k="name" value="${esc(c.name)}" placeholder="이름" aria-label="${i+1}번째 인물 이름"><input data-c="${i}" data-k="desc" value="${esc(c.desc)}" placeholder="성격, 특징" aria-label="${i+1}번째 인물 특징"><button class="x" data-dc="${i}" aria-label="인물 지우기">×</button></div>`).join('');
+}
+function drawScenes(){
+  $('scenes').innerHTML=S.scenes.map((s,i)=>`<div class="sc"><div class="sch"><h3>장면 ${i+1}</h3>${S.scenes.length>1?`<button class="x" data-ds="${i}" aria-label="장면 지우기">×</button>`:''}</div><div class="two"><div><label class="f" for="w${i}">때</label><input id="w${i}" data-s="${i}" data-k="when" value="${esc(s.when)}" placeholder="예: 어느 봄날 오후"></div><div><label class="f" for="p${i}">곳</label><input id="p${i}" data-s="${i}" data-k="where" value="${esc(s.where)}" placeholder="예: 학교 운동장"></div></div><label class="f" for="t${i}" style="margin-top:10px">이야기</label><textarea id="t${i}" data-s="${i}" data-k="text" placeholder='예: 운동장에 아이들이 모여 있다. 민수는 지아에게 같이 놀자고 말했다. 지아는 좋다고 대답했다.'>${esc(s.text)}</textarea></div>`).join('');
+}
+function drawInputs(){
+  $('title').value=S.title;drawChars();drawScenes();
+  $('sampleNote').style.display=S.isSample&&!ONLINE()?'':'none';
+}
+$('inp').addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.k;
+  if(el.id==='title'){S.title=el.value;put('title',S.title)}
+  else if(el.dataset.c!=null){S.chars[+el.dataset.c][k]=el.value;put(`chars/${el.dataset.c}/${k}`,el.value)}
+  else if(el.dataset.s!=null){S.scenes[+el.dataset.s][k]=el.value;put(`scenes/${el.dataset.s}/${k}`,el.value)}
+  else return;
+  S.isSample=false;$('sampleNote').style.display='none';
+  refresh();
+});
+$('inp').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='addChar'){S.chars.push({name:'',desc:''});put('chars',S.chars);drawChars();$('chars').querySelector('.chr:last-child input').focus()}
+  else if(b.id==='addScene'){S.scenes.push({when:'',where:'',text:''});put('scenes',S.scenes);drawScenes();$('t'+(S.scenes.length-1)).focus()}
+  else if(b.dataset.dc!=null){S.chars.splice(+b.dataset.dc,1);if(!S.chars.length)S.chars.push({name:'',desc:''});put('chars',S.chars);drawChars()}
+  else if(b.dataset.ds!=null){if(!confirm2(b,'정말 지울까요?'))return;S.scenes.splice(+b.dataset.ds,1);put('scenes',S.scenes);drawScenes()}
+  else if(b.id==='clear'){if(!confirm2(b,'정말 모두 지울까요?'))return;S=blank();drawInputs()}
+  else return;
+  refresh();
+});
+function confirm2(b,msg){
+  if(b.dataset.ok==='1')return true;
+  const old=b.textContent;b.dataset.ok='1';b.textContent=msg;
+  setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent=old}},3000);
+  return false;
+}
+
+/* ---------- 극본 그리기 ---------- */
+function paperHTML(ed,hlName,by){
+  const sc=current(),ns=names(),chars=S.chars.filter(c=>c.name.trim());
+  const total=sc.reduce((a,s)=>a+s.lines.length,0);
+  if(!total&&!S.title.trim())return'<div class="empty">왼쪽에 이야기를 쓰면 여기에 극본이 생겨요.</div>';
+  const whens=[...new Set(sc.map(s=>s.when.trim()).filter(Boolean))].join(', ');
+  const wheres=[...new Set(sc.map(s=>s.where.trim()).filter(Boolean))].join(', ');
+  let h=`<div class="ttl">${esc(S.title.trim()||'제목 없음')}</div><div class="by">${by?esc(by):'&nbsp;'}</div><div class="meta"><div><b>때</b><span>${esc(whens||'—')}</span></div><div><b>곳</b><span>${esc(wheres||'—')}</span></div><div><b>나오는 사람들</b><span>${chars.map(c=>esc(c.name.trim())+(c.desc.trim()?` <span class="dir">(${esc(c.desc.trim())})</span>`:'')).join(', ')||'—'}</span></div></div>`;
+  sc.forEach((s,si)=>{
+    h+=`<div class="scene">${sc.length>1?`장면 ${si+1}`:'장면'}<small>${[s.when,s.where].map(v=>v.trim()).filter(Boolean).map(esc).join(' · ')}</small></div>`;
+    s.lines.forEach((l,li)=>{
+      const ce=ed?` contenteditable="true" data-si="${si}" data-li="${li}"`:'';
+      const tools=ed?`<span class="tools"><button data-act="add" data-si="${si}" data-li="${li}" aria-label="아래에 대사 추가">+</button><button data-act="del" data-si="${si}" data-li="${li}" aria-label="줄 지우기">×</button></span>`:'<span></span>';
+      if(l.t==='d'){
+        const opts=['',...ns].map(n=>`<option value="${esc(n)}"${n===l.who?' selected':''}>${n?esc(n):'누구?'}</option>`).join('');
+        const who=ed?`<select data-si="${si}" data-li="${li}" aria-label="말하는 인물">${opts}</select>`:`<span class="who${l.g?' g':''}${l.who?'':' q'}">${l.who?esc(l.who):'누구?'}</span>`;
+        const dir=ed?`<span class="dir">(<span${ce} data-f="dir" data-ph="지문">${esc(l.dir)}</span>)</span> `:(l.dir?`<span class="dir">(${esc(l.dir)})</span> `:'');
+        h+=`<div class="ln d${hlName&&l.who===hlName?' on':''}">${who}<span class="bd">${dir}<span${ce} data-f="x">${esc(l.x)}</span></span>${tools}</div>`;
+      }else{
+        const lab=l.t==='h'?'해설':'';
+        const body=l.t==='j'?`(<span${ce} data-f="x">${esc(l.x)}</span>)`:`<span${ce} data-f="x">${esc(l.x)}</span>`;
+        h+=`<div class="ln ${l.t}"><span class="who">${lab}</span><span class="bd">${body}</span>${tools}</div>`;
+      }
+    });
+    if(ed)h+=`<button class="sec addl" data-act="add" data-si="${si}" data-li="${s.lines.length-1}">+ 대사 추가</button> <button class="sec addl" data-act="addj" data-si="${si}" data-li="${s.lines.length-1}">+ 지문 추가</button>`;
+  });
+  return h;
+}
+function hlOptions(sel,ns,v){sel.innerHTML='<option value="">역할 표시 없음</option>'+ns.slice().sort().map(n=>`<option${n===v?' selected':''}>${esc(n)}</option>`).join('')}
+function drawScript(){
+  if($('paper').contains(document.activeElement)&&S.locked){pending=true;return}
+  pending=false;
+  const sc=current(),ed=S.locked;
+  $('out').classList.toggle('edit',ed);
+  $('mode').textContent=ed?'↺ 이야기로 다시 만들기':'✏️ 다듬기';
+  hlOptions($('hl'),names(),S.hl);
+  const q=sc.reduce((a,s)=>a+s.lines.filter(l=>l.t==='d'&&!l.who).length,0),g=sc.reduce((a,s)=>a+s.lines.filter(l=>l.t==='d'&&l.g).length,0);
+  $('status').innerHTML=ed?`다듬기 중이에요. 글자를 눌러 고치고, 누가 말하는지 골라 보세요.${ONLINE()?' 모둠 친구 화면에도 같이 바뀌어요.':''}`
+    :(q||g?`${q?`<b>누가 말했는지 모르는 대사 ${q}개</b> · `:''}${g?`점선 밑줄은 짐작한 인물 ${g}개 · `:''}줄거리에 말한 사람 이름을 넣거나 ✏️ 다듬기에서 고쳐요.`:'줄거리를 고치면 극본도 바로 바뀌어요. 다 썼으면 ✏️ 다듬기로 대사를 고쳐 보세요.');
+  $('paper').innerHTML=paperHTML(ed,S.hl,byLine());
+}
+$('paper').addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!$('paper').contains(document.activeElement))drawScript()},0));
+$('paper').addEventListener('input',e=>{
+  const el=e.target.closest('[data-f]');if(!el||!S.locked)return;
+  const si=+el.dataset.si,li=+el.dataset.li,f=el.dataset.f;
+  S.script[si].lines[li][f]=el.textContent;save();put(`script/${si}/lines/${li}/${f}`,el.textContent);
+});
+$('paper').addEventListener('change',e=>{
+  const el=e.target;if(el.tagName!=='SELECT')return;
+  const si=+el.dataset.si,li=+el.dataset.li,l=S.script[si].lines[li];l.who=el.value;l.g=false;save();
+  put(`script/${si}/lines/${li}/who`,l.who);put(`script/${si}/lines/${li}/g`,false);
+  el.blur();drawScript();
+});
+$('paper').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b||!S.locked)return;
+  const si=+b.dataset.si,L=S.script[si].lines,i=+b.dataset.li;
+  if(b.dataset.act==='del')L.splice(i,1);
+  else L.splice(i+1,0,b.dataset.act==='addj'?{t:'j',who:'',g:false,dir:'',x:''}:{t:'d',who:'',g:false,dir:'',x:''});
+  save();put(`script/${si}/lines`,L);b.blur();drawScript();
+});
+$('hl').addEventListener('change',e=>{S.hl=e.target.value;save();drawScript()});
+$('mode').addEventListener('click',e=>{
+  if(!S.locked){S.script=JSON.parse(JSON.stringify(build()));S.locked=true}
+  else{if(!confirm2(e.currentTarget,'다듬은 내용이 사라져요. 계속?'))return;S.locked=false;S.script=null}
+  save();put('script',S.script);put('locked',S.locked);drawScript();
+});
+
+/* ---------- 복사 · 내려받기 ---------- */
+function asText(by){
+  const sc=current(),chars=S.chars.filter(c=>c.name.trim());
+  const o=[S.title.trim()||'제목 없음'];if(by)o.push(by);o.push('');
+  o.push('때: '+([...new Set(sc.map(s=>s.when.trim()).filter(Boolean))].join(', ')||'-'));
+  o.push('곳: '+([...new Set(sc.map(s=>s.where.trim()).filter(Boolean))].join(', ')||'-'));
+  o.push('나오는 사람들: '+chars.map(c=>c.name.trim()+(c.desc.trim()?`(${c.desc.trim()})`:'')).join(', '));
+  sc.forEach((s,i)=>{
+    o.push('',`[장면 ${i+1}] `+[s.when,s.where].map(v=>v.trim()).filter(Boolean).join(' · '));
+    for(const l of s.lines){
+      if(l.t==='h')o.push('해설: '+l.x);
+      else if(l.t==='j')o.push('('+l.x+')');
+      else o.push((l.who||'누구?')+': '+(l.dir?`(${l.dir}) `:'')+l.x);
+    }
+  });
+  return o.join('\n');
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
+async function copyText(txt){
+  try{await navigator.clipboard.writeText(txt);toast('극본을 복사했어요')}
+  catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'극본을 복사했어요':'복사가 안 됐어요')}
+}
+$('copy').addEventListener('click',()=>copyText(asText(byLine())));
+let DL=null;
+async function download(name,txt){
+  if(DL){try{await DL.save({filename:name,data:txt})}catch(e){toast('내려받지 못했어요')}return}
+  try{const u=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){toast('내려받지 못했어요. 복사를 써 주세요')}
+}
+const fname=(t,by)=>((t||'').trim()||'극본').replace(/[^0-9A-Za-z가-힣 _.-]/g,'')+(by?' '+by.replace(' 지음',''):'')+'.txt';
+$('dl').addEventListener('click',()=>download(fname(S.title,byLine()),asText(byLine())));
+(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){}})();
+
+let tm;
+function refresh(){save();clearTimeout(tm);tm=setTimeout(drawScript,120)}
+
+/* ---------- 모둠 함께 쓰기 (학생) ---------- */
+const LSJ='geukbon-join';
+function show(id){for(const x of['join','main','tch'])$(x).hidden=x!==id}
+function applyRemote(d){
+  const ae=document.activeElement;
+  const structural=d.chars.length!==S.chars.length||d.scenes.length!==S.scenes.length;
+  let keep=null;
+  if(ae&&ae.dataset&&(ae.dataset.c!=null||ae.dataset.s!=null)&&ae.closest('#inp'))keep={c:ae.dataset.c,s:ae.dataset.s,k:ae.dataset.k,v:ae.value,a:ae.selectionStart,b:ae.selectionEnd};
+  const hl=S.hl;S=d;S.hl=hl;
+  if(ae&&ae.id==='title')S.title=ae.value;
+  if(keep){if(keep.c!=null&&S.chars[keep.c])S.chars[keep.c][keep.k]=keep.v;if(keep.s!=null&&S.scenes[keep.s])S.scenes[keep.s][keep.k]=keep.v}
+  if(structural){
+    drawChars();drawScenes();
+    if(keep){const el=document.querySelector(keep.c!=null?`#chars [data-c="${keep.c}"][data-k="${keep.k}"]`:`#scenes [data-s="${keep.s}"][data-k="${keep.k}"]`);if(el){el.focus();try{el.setSelectionRange(keep.a,keep.b)}catch(e){}}}
+  }else{
+    if(ae!==$('title'))$('title').value=S.title;
+    document.querySelectorAll('#chars input').forEach(el=>{if(el!==ae)el.value=S.chars[+el.dataset.c]?.[el.dataset.k]??''});
+    document.querySelectorAll('#scenes [data-s]').forEach(el=>{if(el!==ae)el.value=S.scenes[+el.dataset.s]?.[el.dataset.k]??''});
+  }
+  drawScript();
+}
+function renderPick(groups){
+  const sel=+$('jGroups').dataset.sel||0;
+  let h='';
+  for(let g=1;g<=GROUPS;g++){
+    const on=groups&&groups[g]&&groups[g].online?Object.keys(groups[g].online).length:0;
+    h+=`<button data-g="${g}" class="${g===sel?'sel':''}">${g}모둠<small>${groups?on+'명 접속':''}</small></button>`;
+  }
+  $('jGroups').innerHTML=h;
+}
+let pickRef=null;
+function watchPick(){
+  const c=$('jCode').value.replace(/\D/g,'').slice(0,4);$('jCode').value=c;
+  if(pickRef){pickRef.off();pickRef=null}
+  if(c.length===4&&db){pickRef=db.ref(`${ROOT}/${c}/groups`);pickRef.on('value',s=>renderPick(s.val()||{}),()=>renderPick(null))}else renderPick(null);
+}
+$('jCode').addEventListener('input',()=>{$('jMsg').textContent='';watchPick()});
+$('jGroups').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;$('jGroups').dataset.sel=b.dataset.g;[...$('jGroups').children].forEach(x=>x.classList.toggle('sel',x===b))});
+$('jGo').addEventListener('click',()=>{
+  const c=$('jCode').value,g=+$('jGroups').dataset.sel||0;
+  if(c.length!==4){$('jMsg').textContent='방 번호 4자리를 써요.';return}
+  if(!g){$('jMsg').textContent='우리 모둠을 골라요.';return}
+  db.ref(`${ROOT}/${c}/created`).once('value').then(s=>{
+    if(!s.exists()){$('jMsg').textContent='그런 방이 없어요. 번호를 다시 확인해요.';return}
+    join(c,g);
+  }).catch(()=>{$('jMsg').textContent='연결이 안 돼요. 선생님께 알려 주세요.'});
+});
+function join(c,g){
+  ROOM=c;GRP=g;
+  try{localStorage.setItem(LSJ,JSON.stringify({c,g}))}catch(e){}
+  if(pickRef){pickRef.off();pickRef=null}
+  const gr=db.ref(`${ROOT}/${c}/groups/${g}`);
+  docRef=gr.child('doc');
+  const me=gr.child('online/'+CID);
+  db.ref('.info/connected').on('value',s=>{if(s.val()){me.onDisconnect().remove();me.set(true)}});
+  const init=blank();delete init.num;delete init.isSample;delete init.hl;init.script=null;
+  docRef.transaction(cur=>cur||init).then(()=>{
+    docRef.on('value',s=>{if(s.val())applyRemote(norm(s.val()))});
+  }).catch(()=>toast('연결이 안 돼요. 선생님께 알려 주세요'));
+  S=norm(init);drawInputs();drawScript();
+  $('steps').hidden=true;$('where').hidden=false;
+  $('where').innerHTML=`<b>${esc(c)}번 방 · ${g}모둠</b><span class="on" id="onN"></span><button id="leave">나가기</button>`;
+  gr.child('online').on('value',s=>{const n=s.val()?Object.keys(s.val()).length:0;const el=$('onN');if(el)el.textContent=`함께 쓰는 친구 ${n}명`});
+  $('leave').addEventListener('click',e=>{if(!confirm2(e.currentTarget,'정말 나갈까요?'))return;try{localStorage.removeItem(LSJ)}catch(_){}me.remove();location.reload()});
+  $('clear').closest('p').style.display='none';
+  show('main');
+}
+function startStudent(){
+  if(!db){start(window.claude?.hot?.data);return}
+  S=blank();show('join');renderPick(null);
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(LSJ))}catch(e){}
+  if(saved&&saved.c){
+    $('jCode').value=saved.c;watchPick();$('jGroups').dataset.sel=saved.g;
+    db.ref(`${ROOT}/${saved.c}/created`).once('value').then(s=>{if(s.exists())join(saved.c,saved.g)}).catch(()=>{});
+  }
+}
+
+/* ---------- 선생님 화면 (#teacher) ---------- */
+const LST='geukbon-teacher';
+let tRef=null,tData={},viewG=0;
+function startTeacher(){
+  show('tch');$('steps').hidden=true;
+  if(!db){$('tMsg').textContent='파이어베이스에 연결할 수 없어요. GitHub 주소에서 열어 주세요.';$('tNew').disabled=true;return}
+  let old=null;try{old=localStorage.getItem(LST)}catch(e){}
+  if(old){const b=$('tOld');b.hidden=false;b.textContent=`${old}번 방 다시 열기`;b.onclick=()=>db.ref(`${ROOT}/${old}/created`).once('value').then(s=>s.exists()?openRoom(old):($('tMsg').textContent='그 방은 지워졌어요. 새 방을 만들어요.',b.hidden=true))}
+}
+async function newRoom(){
+  $('tMsg').textContent='방을 만드는 중…';
+  let c=null;
+  try{
+    for(let i=0;i<40&&!c;i++){
+      const t=String(1000+Math.floor(Math.random()*9000));
+      const r=await db.ref(`${ROOT}/${t}`).transaction(cur=>{
+        if(cur&&typeof cur.created==='number'&&now()-cur.created<STALE)return;
+        return{created:now()};
+      });
+      if(r.committed)c=t;
+    }
+  }catch(e){$('tMsg').textContent='방을 만들지 못했어요. 파이어베이스 규칙을 확인해 주세요.';return}
+  if(!c){$('tMsg').textContent='빈 방 번호를 찾지 못했어요. 다시 눌러 주세요.';return}
+  openRoom(c);
+}
+$('tNew').addEventListener('click',newRoom);
+$('tNew2').addEventListener('click',e=>{if(!confirm2(e.currentTarget,'새 방을 만들까요?'))return;if(tRef)tRef.off();newRoom()});
+function openRoom(c){
+  ROOM=c;try{localStorage.setItem(LST,c)}catch(e){}
+  $('tStart').hidden=true;$('tRoom').hidden=false;
+  $('tCode').textContent=c;
+  $('tAddr').textContent=location.href.split('#')[0];
+  if(tRef)tRef.off();
+  tRef=db.ref(`${ROOT}/${c}/groups`);
+  tRef.on('value',s=>{tData=s.val()||{};drawCards();if(viewG)drawView()});
+}
+const gDoc=g=>tData[g]&&tData[g].doc?norm(tData[g].doc):null;
+function drawCards(){
+  let h='';
+  for(let g=1;g<=GROUPS;g++){
+    const d=gDoc(g),on=tData[g]&&tData[g].online?Object.keys(tData[g].online).length:0;
+    if(!d){h+=`<button class="gc none" data-g="${g}"><h3>${g}모둠<small>${on}명 접속</small></h3><div class="st">아직 시작하지 않았어요</div></button>`;continue}
+    const sc=withDoc(d,current),lines=sc.reduce((a,s)=>a+s.lines.length,0),dl=sc.reduce((a,s)=>a+s.lines.filter(l=>l.t==='d').length,0);
+    const pv=sc.flatMap(s=>s.lines).slice(0,6).map(l=>l.t==='d'?`<b>${esc(l.who||'누구?')}:</b> ${l.dir?`(${esc(l.dir)}) `:''}${esc(l.x)}`:l.t==='h'?`해설: ${esc(l.x)}`:`(${esc(l.x)})`).join('<br>');
+    h+=`<button class="gc" data-g="${g}"><h3>${g}모둠<small>${on}명 접속</small></h3><div class="t">${esc(d.title.trim()||'제목 없음')}${d.locked?'<span class="badge">다듬는 중</span>':''}</div><div class="st">장면 ${sc.length}개 · 대사 ${dl}줄 · 전체 ${lines}줄</div><div class="pv">${pv||'아직 내용이 없어요'}</div></button>`;
+  }
+  $('tCards').innerHTML=h;
+}
+$('tCards').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;viewG=+b.dataset.g;$('vHl').value='';$('tView').hidden=false;drawView()});
+function drawView(){
+  const d=gDoc(viewG);
+  $('vTitle').textContent=viewG+'모둠';
+  if(!d){$('vPaper').innerHTML='<div class="empty">아직 시작하지 않았어요.</div>';hlOptions($('vHl'),[],'');return}
+  const hv=$('vHl').value;
+  hlOptions($('vHl'),withDoc(d,names),hv);
+  $('vPaper').innerHTML=withDoc(d,()=>paperHTML(false,hv,viewG+'모둠 지음'));
+}
+$('vHl').addEventListener('change',drawView);
+$('vClose').addEventListener('click',()=>{viewG=0;$('tView').hidden=true});
+$('vPrev').addEventListener('click',()=>{viewG=viewG<=1?GROUPS:viewG-1;$('vHl').value='';drawView()});
+$('vNext').addEventListener('click',()=>{viewG=viewG>=GROUPS?1:viewG+1;$('vHl').value='';drawView()});
+document.addEventListener('keydown',e=>{if($('tView').hidden)return;if(e.key==='Escape')$('vClose').click();if(e.key==='ArrowLeft')$('vPrev').click();if(e.key==='ArrowRight')$('vNext').click()});
+$('vCopy').addEventListener('click',()=>{const d=gDoc(viewG);if(d)copyText(withDoc(d,()=>asText(viewG+'모둠 지음')))});
+$('tCopyAll').addEventListener('click',()=>{
+  const parts=[];for(let g=1;g<=GROUPS;g++){const d=gDoc(g);if(d)parts.push(withDoc(d,()=>asText(g+'모둠 지음')))}
+  if(!parts.length){toast('아직 쓴 모둠이 없어요');return}
+  copyText(parts.join('\n\n────────────\n\n'));
+});
+$('tDel').addEventListener('click',e=>{
+  if(!confirm2(e.currentTarget,'모든 모둠 극본이 지워져요. 계속?'))return;
+  if(tRef)tRef.off();
+  db.ref(`${ROOT}/${ROOM}`).remove().then(()=>{try{localStorage.removeItem(LST)}catch(_){}location.reload()}).catch(()=>toast('지우지 못했어요'));
+});
+
+/* ---------- 시작 ---------- */
+function start(d){
+  S=(d&&d.scenes)?d:(loadLS()||sample());
+  show('main');drawInputs();drawScript();
+}
+window.claude?.hot?.snapshot?.(()=>ONLINE()?null:S);
+if(TEACHER)startTeacher();
+else if(db)startStudent();
+else window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
