@@ -366,10 +366,12 @@ const CONN=/^(그러자|그러니까|그래서|그런데|그때|그러나|하지
 const syl=c=>{const k=c.charCodeAt(0)-H0;return{jung:Math.floor(k/28)%21,jong:k%28}};
 const aeo=c=>{const j=syl(c).jung;return(j===0||j===8)?'아':'어'};
 function quot(w){
+  if(/[?!.~]라고$/.test(w))return w.replace(/라고$/,'');
+  if(!/아니라고$/.test(w)&&/(니|냐|까|래|네|요|죠|야)라고$/.test(w))return endMark(w.replace(/라고$/,''));
   if(/(?:느|니)?냐고$/.test(w))return w.replace(/(?:느|니)?냐고$/,'니?');
   if(/자고$/.test(w))return w.replace(/자고$/,'자!');
   if(/아니라고$/.test(w))return w.replace(/아니라고$/,'아니야.');
-  const R=[[/하라고$/,'해!'],[/오라고$/,'와!'],[/가라고$/,'가!'],[/보라고$/,'봐!'],[/(주|달)라고$/,'줘!'],[/리라고$/,'려!'],[/시라고$/,'셔!'],[/쉬라고$/,'쉬어!'],[/(^|[^가-힣])?([서자사타내])라고$/,'$2!'],[/이라고$/,'이야.']];
+  const R=[[/하라고$/,'해!'],[/오라고$/,'와!'],[/가라고$/,'가!'],[/(^|[아어여해])보라고$/,'$1봐!'],[/(주|달)라고$/,'줘!'],[/리라고$/,'려!'],[/시라고$/,'셔!'],[/쉬라고$/,'쉬어!'],[/(^|[^가-힣])?([서자사타내])라고$/,'$2!'],[/이라고$/,'이야.']];
   for(const[r,s]of R)if(r.test(w))return w.replace(r,s);
   if(/으라고$/.test(w)){const b=w.slice(0,-3);return b+aeo(b.slice(-1))+'!'}
   if(/라고$/.test(w))return w.replace(/라고$/,'야.');
@@ -438,6 +440,7 @@ function parseIndirect(s){
   if(direct)x=endMark(out.join(' ').replace(/[,\s]+$/,''));
   else{out.pop();out.push(quot(W[k]));x=out.join(' ')}
   if(!x.replace(/[.!?]/g,'').trim())return null;
+  if(/^(물었다|물어보았다|물어봤다|묻는다)$/.test(v)&&/\.$/.test(x))x=x.replace(/\.$/,'?');
   const tn=/생각/.test(tail)?'속으로':tone(tail);
   const mid=W.slice(k+1,-1);
   let act;
