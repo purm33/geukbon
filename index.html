@@ -58,6 +58,7 @@ label.f{display:block;font-weight:700;font-size:14px;margin:0 0 4px;color:var(--
 .sc{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 .sch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .sch h3{font-size:20px}
+.sc textarea.hs{min-height:0;height:auto}
 .sc textarea{min-height:190px;resize:vertical;line-height:1.7;margin-top:10px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 details.tip{background:light-dark(#fff7d6,#2c2410);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:15px}
@@ -156,7 +157,7 @@ details.tip code{background:var(--card);padding:1px 6px;border-radius:6px}
 <li>따옴표 없이 줄거리를 줄글로 쭉 써요.</li>
 <li>인물이 한 말은 <b>~자고 / ~냐고 / ~다고 / ~라고 + 말했다·물었다·대답했다</b>로 써요.<br><code>민수는 지아에게 같이 놀자고 말했다.</code> → <code>민수: (지아에게) 같이 놀자!</code></li>
 <li>누가 말했는지 인물 이름을 꼭 넣어요.</li>
-<li>대사가 나오기 전의 이야기는 <b>해설</b>이 되고, 대사 사이의 행동은 <b>지문</b>이 돼요.</li>
+<li>장면을 소개하는 말은 <b>해설</b> 칸에 써요. <b>이야기</b> 칸에 쓴 행동은 <b>지문</b>이 돼요.</li>
 <li>때나 곳이 바뀌면 장면을 하나 더 추가해요. 따옴표를 써도 바뀌어요.</li>
 </ol></details>
 <div id="scenes"></div>
@@ -226,8 +227,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const KEY='geukbon-v2';
 
-function sample(){return{title:'사라진 우유',story:'반장 지아가 우유 하나가 없어진 것을 알아챈다. 범인을 찾다 보니 우유를 싫어하는 민수가 숨긴 것이었고, 민수는 선생님께 솔직하게 말한다.',num:'',isSample:true,chars:[{name:'민수',desc:'장난꾸러기, 우유를 싫어함'},{name:'지아',desc:'꼼꼼한 반장'},{name:'선생님',desc:'다정하지만 눈치가 빠름'}],scenes:[{when:'월요일 아침',where:'교실',text:'아침 햇살이 비치는 교실에 우유 상자가 놓여 있다. 지아가 우유 개수를 세다가 고개를 갸웃거렸다. 지아는 우유가 하나 없어졌다고 크게 외쳤다. 민수는 슬그머니 사물함 쪽으로 걸어갔다. 지아는 민수에게 뭐 숨겼냐고 물었다. 민수는 손을 등 뒤로 감추며 아무것도 아니라고 대답했다.'},{when:'잠시 뒤',where:'교실',text:'선생님이 교실 문을 열고 들어왔다. 선생님은 미소를 지으며 무슨 일이냐고 물었다. 지아가 민수가 뭘 숨겼다고 하자 민수는 우유가 싫어서 그랬다고 말했다. 선생님은 민수에게 솔직하게 말해 줘서 고맙다고 말했다. 민수는 다음부터는 꼭 마시겠다고 약속했다.'}],locked:false,script:null,hl:''}}
-function blank(){return{title:'',story:'',num:'',isSample:false,chars:[{name:'',desc:''},{name:'',desc:''}],scenes:[{when:'',where:'',text:''}],locked:false,script:null,hl:''}}
+function sample(){return{title:'사라진 우유',story:'반장 지아가 우유 하나가 없어진 것을 알아챈다. 범인을 찾다 보니 우유를 싫어하는 민수가 숨긴 것이었고, 민수는 선생님께 솔직하게 말한다.',num:'',isSample:true,chars:[{name:'민수',desc:'장난꾸러기, 우유를 싫어함'},{name:'지아',desc:'꼼꼼한 반장'},{name:'선생님',desc:'다정하지만 눈치가 빠름'}],scenes:[{when:'월요일 아침',where:'교실',hs:'아침 햇살이 비치는 교실에 우유 상자가 놓여 있다.',text:'지아가 우유 개수를 세다가 고개를 갸웃거렸다. 지아는 우유가 하나 없어졌다고 크게 외쳤다. 민수는 슬그머니 사물함 쪽으로 걸어갔다. 지아는 민수에게 뭐 숨겼냐고 물었다. 민수는 손을 등 뒤로 감추며 아무것도 아니라고 대답했다.'},{when:'잠시 뒤',where:'교실',text:'선생님이 교실 문을 열고 들어왔다. 선생님은 미소를 지으며 무슨 일이냐고 물었다. 지아가 민수가 뭘 숨겼다고 하자 민수는 우유가 싫어서 그랬다고 말했다. 선생님은 민수에게 솔직하게 말해 줘서 고맙다고 말했다. 민수는 다음부터는 꼭 마시겠다고 약속했다.'}],locked:false,script:null,hl:''}}
+function blank(){return{title:'',story:'',num:'',isSample:false,chars:[{name:'',desc:''},{name:'',desc:''}],scenes:[{when:'',where:'',hs:'',text:''}],locked:false,script:null,hl:''}}
 let S;
 function save(){if(docRef)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadLS(){try{const v=JSON.parse(localStorage.getItem(KEY));return v&&v.scenes?v:null}catch(e){return null}}
@@ -297,14 +298,35 @@ function splitSent(text){
 }
 function parseScene(raw){
   const text=splitClauses(String(raw||'').replace(/[“”″]/g,'"').replace(/[‘’]/g,"'"));
-  const L=[];let seenD=false,hist=[];
+  const L=[];let seenD=true,hist=[];
   const QRE=/"([^"]*)"|'([^']*)'/g;
-  for(const s of splitSent(text)){
+  const SS=splitSent(text);let lastSp=null;
+  for(let si=0;si<SS.length;si++){
+    const s=SS[si];
     const qs=[...s.matchAll(QRE)];
     if(!qs.length){
       const n=s.replace(/[.]+$/,'').trim();
       const last=L[L.length-1];
       const ind=parseIndirect(n);
+      /* 따옴표 없는 대사: "지아가 노려보며 말한다. 너 내 우유 가져갔지?" */
+      if(!ind&&INTRO.test(n)&&SS[si+1]&&speechLike(SS[si+1])){
+        let who=speaker(n),g=false;
+        if(!who){who=guess(hist,null);g=!!who}
+        const ws=[];
+        while(SS[si+1]&&speechLike(SS[si+1])&&(!ws.length||!INTRO.test(SS[si+1].replace(/[.]+$/,'')))){ws.push(endMark(SS[si+1].trim().replace(/\.+$/,'')));si++}
+        const words=ws.join(' '),to=addressee(words);
+        L.push({t:'d',who:who||'',g,dir:cleanDir(n,who),x:words});
+        hist.push({who,to});seenD=true;lastSp=null;continue;
+      }
+      /* 대사 뒤에 말한 사람: "너 내 우유 가져갔지? 지아가 물었다." */
+      if(!ind&&INTRO.test(n)&&lastSp&&last===lastSp.line&&last.t!=='d'){
+        let who=speaker(n),g=false;
+        if(!who){who=guess(hist,null);g=!!who}
+        if(last.x===lastSp.part)L.pop();else last.x=last.x.slice(0,last.x.length-lastSp.part.length).trim();
+        const words=endMark(lastSp.src),to=addressee(words);
+        L.push({t:'d',who:who||'',g,dir:cleanDir(n,who),x:words});
+        hist.push({who,to});seenD=true;lastSp=null;continue;
+      }
       if(ind){
         seenD=true;let g=false;
         if(!ind.who){ind.who=guess(hist,ind.to);g=!!ind.who}
@@ -313,20 +335,22 @@ function parseScene(raw){
         continue;
       }
       if(SAYEND.test(n)&&last&&last.t==='d'){
-        const w=findWho(n);
+        const w=speaker(n);
         if(w&&(last.g||!last.who)){last.who=w;last.g=false}
         const d=cleanDir(n,w);if(d)last.dir=[last.dir,d].filter(Boolean).join(', ');
         continue;
       }
-      const t=seenD?'j':'h',x=present(n);
-      if(last&&last.t===t)last.x+=' '+x+'.';else L.push({t,x:x+'.'});
+      const t=seenD?'j':'h',x0=present(n),x=/[!?~]$/.test(x0)?x0:x0+'.';
+      let line;
+      if(last&&last.t===t){last.x+=' '+x;line=last}else{line={t,x};L.push(line)}
+      lastSp=speechLike(s)?{line,part:x,src:s.trim().replace(/\.+$/,'')}:null;
       continue;
     }
-    seenD=true;
+    seenD=true;lastSp=null;
     const marked=s.replace(QRE,'¤');
     const words=qs.map(m=>(m[1]??m[2]).trim()).join(' ');
     const thought=qs.every(m=>m[2]!=null);
-    let who=findWho(marked.split('¤')[0])||findWho(marked),g=false;
+    let who=speaker(marked.split('¤')[0])||findWho(marked)||speaker(marked.split('¤').pop()),g=false;
     const to=addressee(words);
     if(!who){who=guess(hist,to);g=!!who}
     let dir=cleanDir(marked,who);
@@ -382,9 +406,24 @@ function parseIndirect(s){
       if(!w.startsWith(nm))continue;
       const r=w.slice(nm.length).replace(/,$/,'');
       if(!who&&/^(이가|이는|은|는|이|가|도|이도|께서|께서는)?$/.test(r)){who=nm;wi=i;return}
-      if(!to&&/^(에게|한테|보고|께|더러|에게도|한테도)$/.test(r)){to=nm;return}
+      if(!to&&/^이?(에게|한테|보고|께|더러|에게도|한테도)$/.test(r)){to=nm;return}
     }
   });
+  if(!who){
+    for(let i=0;i<pre.length-(direct?0:1);i++){
+      if(CONN.test(pre[i]))continue;
+      const m=pre[i].match(/^([가-힣]{1,4}?)(이가|가|는|은|이|께서|께서는)$/);
+      if(m&&!NOTNAME.test(m[1])){who=m[1];wi=i}
+      break;
+    }
+  }
+  if(!to){
+    for(let i=0;i<pre.length-(direct?0:1);i++){
+      if(i===wi)continue;
+      const m=pre[i].match(/^([가-힣]{1,4}?)이?(에게|한테|더러)(도)?$/);
+      if(m&&!NOTNAME.test(m[1])){to=m[1];break}
+    }
+  }
   const dirs=[],out=[];
   let cut=-1;
   pre.forEach((w,i)=>{if(i>wi&&i<pre.length-(direct?0:1)&&/(며|면서|고서|다가|으며|하며|한\s?채|듯이)$/.test(w))cut=i});
@@ -408,6 +447,33 @@ function parseIndirect(s){
   const dir=[to?to+'에게':'',tn,dirs.join(' '),act].filter(Boolean).join(', ');
   return{who,to,x,dir};
 }
+/* 따옴표 없는 대사 알아보기 */
+const INTRO=/(말한다|말했다|말하였다|말했어요|말해요|묻는다|물었다|물어본다|물어보았다|물어봤다|대답한다|대답했다|외친다|외쳤다|소리친다|소리쳤다|소리를\s?지른다|소리를\s?질렀다|속삭인다|속삭였다|중얼거린다|중얼거렸다|투덜거린다|투덜거렸다|말을\s?건넨다|말을\s?건넸다|말을\s?꺼낸다|말을\s?꺼냈다)$/;
+function speechLike(s){
+  s=String(s||'').trim();
+  if(!s||/["']/.test(s))return false;
+  const n=s.replace(/\.+$/,'').trim();
+  if(INTRO.test(n)||parseIndirect(n))return false;
+  if(/[?!~]$/.test(s))return true;
+  if(/다$/.test(n))return false;
+  return /(요|지|야|아|어|니|냐|자|네|까|래|게|걸|군|해|와|워|봐|줘|돼|거든|잖아|구나|는데|대|죠)$/.test(n);
+}
+const NOTNAME=/^(아이들|사람들|친구들|모두|다들|우리|그|그녀|화|기분|얼굴|목소리|눈|마음|날씨|하늘|교실|운동장)$/;
+function subj(n){
+  for(const w of n.trim().split(/\s+/).slice(0,4)){
+    if(CONN.test(w))continue;
+    const m=w.match(/^([가-힣]{1,4}?)(이가|가|는|은|이|께서|께서는)$/);
+    if(m&&!NOTNAME.test(m[1]))return m[1];
+    return null;
+  }
+  return null;
+}
+/* 문장 맨 앞 주어를 먼저 보고(등록된 이름이면 그 이름으로), 없으면 등록된 이름 찾기 */
+function speaker(n){
+  const s=subj(n);
+  if(s){const r=names().find(nm=>s===nm||(s.startsWith(nm)&&s.length-nm.length<=1));return r||s}
+  return findWho(n);
+}
 function guess(hist,to){
   const prev=hist[hist.length-1],cand=[];
   if(prev&&prev.to)cand.push(prev.to);
@@ -419,7 +485,8 @@ function guess(hist,to){
 function splitClauses(t){
   return t.replace(/((?:자|냐|라|다)고)\s*(하자|했지만|했는데|했더니|하니까|하니|말하자|말했지만|말했더니|묻자|물었지만|물었더니|외치자),?\s*/g,(m,q,c)=>q+' '+(/^(묻|물)/.test(c)?'물었다':/^외/.test(c)?'외쳤다':'말했다')+'.\n');
 }
-function build(){return S.scenes.map(sc=>({when:sc.when,where:sc.where,lines:parseScene(sc.text)}))}
+function hsLine(v){v=String(v||'').replace(/\s+/g,' ').trim();if(!v)return[];return[{t:'h',x:/[.!?~]$/.test(v)?v:v+'.'}]}
+function build(){return S.scenes.map(sc=>({when:sc.when,where:sc.where,lines:[...hsLine(sc.hs),...parseScene(sc.text)]}))}
 function current(){return S.locked&&S.script?S.script:build()}
 
 /* ---------- 파이어베이스 (국어 프로젝트 korean-93d09, 저장 칸 scriptRooms) ---------- */
@@ -446,10 +513,10 @@ function norm(d){
   d=d||{};
   const o={title:d.title||'',story:d.story||'',num:'',isSample:false,hl:'',locked:!!d.locked,
     chars:arr(d.chars).map(c=>({name:c.name||'',desc:c.desc||''})),
-    scenes:arr(d.scenes).map(s=>({when:s.when||'',where:s.where||'',text:s.text||''})),
+    scenes:arr(d.scenes).map(s=>({when:s.when||'',where:s.where||'',hs:s.hs||'',text:s.text||''})),
     script:d.script?arr(d.script).map(s=>({when:s.when||'',where:s.where||'',lines:arr(s.lines).map(l=>({t:l.t||'j',who:l.who||'',g:!!l.g,dir:l.dir||'',x:l.x||''}))})):null};
   if(!o.chars.length)o.chars=[{name:'',desc:''}];
-  if(!o.scenes.length)o.scenes=[{when:'',where:'',text:''}];
+  if(!o.scenes.length)o.scenes=[{when:'',where:'',hs:'',text:''}];
   if(o.locked&&!o.script)o.locked=false;
   return o;
 }
@@ -466,7 +533,7 @@ function drawChars(){
   $('chars').innerHTML=S.chars.map((c,i)=>`<div class="chr"><input data-c="${i}" data-k="name" value="${esc(c.name)}" placeholder="이름" aria-label="${i+1}번째 인물 이름"><input data-c="${i}" data-k="desc" value="${esc(c.desc)}" placeholder="성격, 특징" aria-label="${i+1}번째 인물 특징"><button class="x" data-dc="${i}" aria-label="인물 지우기">×</button></div>`).join('');
 }
 function drawScenes(){
-  $('scenes').innerHTML=S.scenes.map((s,i)=>`<div class="sc"><div class="sch"><h3>장면 ${i+1}</h3>${S.scenes.length>1?`<button class="x" data-ds="${i}" aria-label="장면 지우기">×</button>`:''}</div><div class="two"><div><label class="f" for="w${i}">때</label><input id="w${i}" data-s="${i}" data-k="when" value="${esc(s.when)}" placeholder="예: 어느 봄날 오후"></div><div><label class="f" for="p${i}">곳</label><input id="p${i}" data-s="${i}" data-k="where" value="${esc(s.where)}" placeholder="예: 학교 운동장"></div></div><label class="f" for="t${i}" style="margin-top:10px">이야기</label><textarea id="t${i}" data-s="${i}" data-k="text" placeholder='예: 운동장에 아이들이 모여 있다. 민수는 지아에게 같이 놀자고 말했다. 지아는 좋다고 대답했다.'>${esc(s.text)}</textarea></div>`).join('');
+  $('scenes').innerHTML=S.scenes.map((s,i)=>`<div class="sc"><div class="sch"><h3>장면 ${i+1}</h3>${S.scenes.length>1?`<button class="x" data-ds="${i}" aria-label="장면 지우기">×</button>`:''}</div><div class="two"><div><label class="f" for="w${i}">때</label><input id="w${i}" data-s="${i}" data-k="when" value="${esc(s.when)}" placeholder="예: 어느 봄날 오후"></div><div><label class="f" for="p${i}">곳</label><input id="p${i}" data-s="${i}" data-k="where" value="${esc(s.where)}" placeholder="예: 학교 운동장"></div></div><label class="f" for="h${i}" style="margin-top:10px">해설 <small style="font-weight:400;opacity:.7">(장면을 소개하는 말, 없으면 비워 두어요)</small></label><textarea id="h${i}" class="hs" data-s="${i}" data-k="hs" rows="2" placeholder='예: 점심시간, 운동장에 아이들이 모여 있다.'>${esc(s.hs||'')}</textarea><label class="f" for="t${i}" style="margin-top:10px">이야기 <small style="font-weight:400;opacity:.7">(대사와 행동)</small></label><textarea id="t${i}" data-s="${i}" data-k="text" placeholder='예: 민수는 지아에게 같이 놀자고 말했다. 지아는 좋다고 대답했다.'>${esc(s.text)}</textarea></div>`).join('');
 }
 function drawInputs(){
   $('title').value=S.title;$('story').value=S.story||'';drawChars();drawScenes();
@@ -485,7 +552,7 @@ $('inp').addEventListener('input',e=>{
 $('inp').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='addChar'){S.chars.push({name:'',desc:''});put('chars',S.chars);drawChars();$('chars').querySelector('.chr:last-child input').focus()}
-  else if(b.id==='addScene'){S.scenes.push({when:'',where:'',text:''});put('scenes',S.scenes);drawScenes();$('t'+(S.scenes.length-1)).focus()}
+  else if(b.id==='addScene'){S.scenes.push({when:'',where:'',hs:'',text:''});put('scenes',S.scenes);drawScenes();$('t'+(S.scenes.length-1)).focus()}
   else if(b.dataset.dc!=null){S.chars.splice(+b.dataset.dc,1);if(!S.chars.length)S.chars.push({name:'',desc:''});put('chars',S.chars);drawChars()}
   else if(b.dataset.ds!=null){if(!confirm2(b,'정말 지울까요?'))return;S.scenes.splice(+b.dataset.ds,1);put('scenes',S.scenes);drawScenes()}
   else if(b.id==='clear'){if(!confirm2(b,'정말 모두 지울까요?'))return;S=blank();drawInputs()}
@@ -513,7 +580,7 @@ function paperHTML(ed,hlName,by){
       const ce=ed?` contenteditable="true" data-si="${si}" data-li="${li}"`:'';
       const tools=ed?`<span class="tools"><button data-act="add" data-si="${si}" data-li="${li}" aria-label="아래에 대사 추가">+</button><button data-act="del" data-si="${si}" data-li="${li}" aria-label="줄 지우기">×</button></span>`:'<span></span>';
       if(l.t==='d'){
-        const opts=['',...ns].map(n=>`<option value="${esc(n)}"${n===l.who?' selected':''}>${n?esc(n):'누구?'}</option>`).join('');
+        const opts=['',...ns,...(l.who&&!ns.includes(l.who)?[l.who]:[])].map(n=>`<option value="${esc(n)}"${n===l.who?' selected':''}>${n?esc(n):'누구?'}</option>`).join('');
         const who=ed?`<select data-si="${si}" data-li="${li}" aria-label="말하는 인물">${opts}</select>`:`<span class="who${l.g?' g':''}${l.who?'':' q'}">${l.who?esc(l.who):'누구?'}</span>`;
         const dir=ed?`<span class="dir">(<span${ce} data-f="dir" data-ph="지문">${esc(l.dir)}</span>)</span> `:(l.dir?`<span class="dir">(${esc(l.dir)})</span> `:'');
         h+=`<div class="ln d${hlName&&l.who===hlName?' on':''}">${who}<span class="bd">${dir}<span${ce} data-f="x">${esc(l.x)}</span></span>${tools}</div>`;
