@@ -157,7 +157,7 @@ details.tip code{background:var(--card);padding:1px 6px;border-radius:6px}
 <li>따옴표 없이 줄거리를 줄글로 쭉 써요.</li>
 <li>인물이 한 말은 <b>~자고 / ~냐고 / ~다고 / ~라고 + 말했다·물었다·대답했다</b>로 써요.<br><code>민수는 지아에게 같이 놀자고 말했다.</code> → <code>민수: (지아에게) 같이 놀자!</code></li>
 <li>누가 말했는지 인물 이름을 꼭 넣어요.</li>
-<li>장면을 소개하는 말은 <b>해설</b> 칸에 써요. <b>이야기</b> 칸에 쓴 행동은 <b>지문</b>이 돼요.</li>
+<li>마음속 생각은 <b>생각했다</b>로 써요. 극본에서 <b>(속으로) '……'</b>처럼 작은따옴표로 바뀌어요. 웃어른께 한 말은 <b>여쭈었다·말씀드렸다</b>로 쓰면 높임말 대사가 돼요.</li><li>장면을 소개하는 말은 <b>해설</b> 칸에 써요. <b>이야기</b> 칸에 쓴 행동은 <b>지문</b>이 돼요.</li>
 <li>때나 곳이 바뀌면 장면을 하나 더 추가해요. 따옴표를 써도 바뀌어요.</li>
 </ol></details>
 <div id="scenes"></div>
@@ -256,8 +256,8 @@ function myeo(t){
   if(m&&jong(m[1])>0)return t.slice(0,-3)+m[1]+'으며';
   return t;
 }
-const TAIL=/\s*(이?라고|하고|하며|라며)?\s*(크게\s*|작게\s*)?(말했다|말하였다|말한다|말했어요|물었다|물어보았다|물어봤다|묻는다|대답했다|대답하였다|대답한다|외쳤다|외친다|소리쳤다|소리친다|소리를\s?질렀다|속삭였다|속삭인다|중얼거렸다|중얼거린다|생각했다|생각한다|했다|한다|했어요)$/;
-const SAYEND=/(말했다|말하였다|물었다|대답했다|외쳤다|소리쳤다|속삭였다|중얼거렸다|말했어요)$/;
+const TAIL=/\s*(이?라고|하고|하며|라며)?\s*(크게\s*|작게\s*)?(여쭈었다|여쭈어보았다|여쭈어봤다|여쭤보았다|여쭤봤다|여쭈어본다|여쭤본다|여쭌다|여쭈었어요|여쭤봤어요|물으셨다|물으신다|물어보셨다|말씀드렸다|말씀드린다|말씀하셨다|말씀하신다|말씀하였다|대답하셨다|대답하신다|대답해드렸다|대답드렸다|외치셨다|소리치셨다|하셨다|하신다|말했다|말하였다|말한다|말했어요|물었다|물어보았다|물어봤다|묻는다|대답했다|대답하였다|대답한다|외쳤다|외친다|소리쳤다|소리친다|소리를\s?질렀다|속삭였다|속삭인다|중얼거렸다|중얼거린다|생각했다|생각한다|했다|한다|했어요)$/;
+const SAYEND=/(여쭈었다|여쭈어보았다|여쭈어봤다|여쭤보았다|여쭤봤다|여쭈어본다|여쭤본다|여쭌다|여쭈었어요|여쭤봤어요|물으셨다|물으신다|물어보셨다|말씀드렸다|말씀드린다|말씀하셨다|말씀하신다|말씀하였다|대답하셨다|대답하신다|대답해드렸다|대답드렸다|외치셨다|소리치셨다|말했다|말하였다|물었다|대답했다|외쳤다|소리쳤다|속삭였다|중얼거렸다|말했어요)$/;
 const PART='(이가|이는|이도|이랑|가|는|은|이|도|랑)?';
 function names(){return S.chars.map(c=>c.name.trim()).filter(Boolean).sort((a,b)=>b.length-a.length)}
 function findWho(t){
@@ -297,7 +297,7 @@ function splitSent(text){
   push();return out;
 }
 function parseScene(raw){
-  const text=splitClauses(String(raw||'').replace(/[“”″]/g,'"').replace(/[‘’]/g,"'"));
+  const text=splitClauses(String(raw||'').replace(/(여쭈어|여쭤|물어|대답해|말씀)\s+(보았다|봤다|본다|보셨다|드렸다|드린다|하셨다|하신다|하였다|봤어요)/g,'$1$2').replace(/[“”″]/g,'"').replace(/[‘’]/g,"'"));
   const L=[];let seenD=true,hist=[];
   const QRE=/"([^"]*)"|'([^']*)'/g;
   const SS=splitSent(text);let lastSp=null;
@@ -315,7 +315,7 @@ function parseScene(raw){
         const ws=[];
         while(SS[si+1]&&speechLike(SS[si+1])&&(!ws.length||!INTRO.test(SS[si+1].replace(/[.]+$/,'')))){ws.push(endMark(SS[si+1].trim().replace(/\.+$/,'')));si++}
         const words=ws.join(' '),to=addressee(words);
-        L.push({t:'d',who:who||'',g,dir:cleanDir(n,who),x:words});
+        L.push(thinkLine(n,who,g,words));
         hist.push({who,to});seenD=true;lastSp=null;continue;
       }
       /* 대사 뒤에 말한 사람: "너 내 우유 가져갔지? 지아가 물었다." */
@@ -324,7 +324,7 @@ function parseScene(raw){
         if(!who){who=guess(hist,null);g=!!who}
         if(last.x===lastSp.part)L.pop();else last.x=last.x.slice(0,last.x.length-lastSp.part.length).trim();
         const words=endMark(lastSp.src),to=addressee(words);
-        L.push({t:'d',who:who||'',g,dir:cleanDir(n,who),x:words});
+        L.push(thinkLine(n,who,g,words));
         hist.push({who,to});seenD=true;lastSp=null;continue;
       }
       if(ind){
@@ -355,19 +355,35 @@ function parseScene(raw){
     if(!who){who=guess(hist,to);g=!!who}
     let dir=cleanDir(marked,who);
     if(thought&&!/속으로/.test(dir))dir=['속으로',dir].filter(Boolean).join(', ');
-    L.push({t:'d',who:who||'',g,dir,x:words});
+    L.push({t:'d',who:who||'',g,dir,x:thought?"'"+words+"'":words});
     hist.push({who,to});
   }
   return L;
 }
 /* 줄글(간접 인용) → 대사 */
-const SAYV=/^(말했다|말하였다|말한다|말했어요|했다|하였다|한다|했어요|물었다|물어보았다|물어봤다|묻는다|대답했다|대답한다|외쳤다|외친다|소리쳤다|소리친다|질렀다|속삭였다|속삭인다|중얼거렸다|중얼거린다|생각했다|생각한다|부탁했다|이야기했다|얘기했다|우겼다|투덜거렸다|투덜댔다|덧붙였다|약속했다|웃었다|울었다|알려\s?주었다|알려줬다)$/;
+const SAYV=/^(여쭈었다|여쭈어보았다|여쭈어봤다|여쭤보았다|여쭤봤다|여쭈어본다|여쭤본다|여쭌다|여쭈었어요|여쭤봤어요|물으셨다|물으신다|물어보셨다|말씀드렸다|말씀드린다|말씀하셨다|말씀하신다|말씀하였다|대답하셨다|대답하신다|대답해드렸다|대답드렸다|외치셨다|소리치셨다|하셨다|하신다|말했다|말하였다|말한다|말했어요|했다|하였다|한다|했어요|물었다|물어보았다|물어봤다|묻는다|대답했다|대답한다|외쳤다|외친다|소리쳤다|소리친다|질렀다|속삭였다|속삭인다|중얼거렸다|중얼거린다|생각했다|생각한다|부탁했다|이야기했다|얘기했다|우겼다|투덜거렸다|투덜댔다|덧붙였다|약속했다|웃었다|울었다|알려\s?주었다|알려줬다)$/;
 const CONN=/^(그러자|그러니까|그래서|그런데|그때|그러나|하지만|그리고|그러면서|결국|다시|그러니|그랬더니|잠시\s?후|곧)$/;
 const syl=c=>{const k=c.charCodeAt(0)-H0;return{jung:Math.floor(k/28)%21,jong:k%28}};
 const aeo=c=>{const j=syl(c).jung;return(j===0||j===8)?'아':'어'};
-function quot(w){
+const POLV=/(여쭈|여쭤|여쭌|말씀드|드렸|드린)/;
+function banmal(b){
+  if(!b||!/[가-힣]$/.test(b))return null;
+  const IR=[[/하$/,'해'],[/고맙$/,'고마워'],[/반갑$/,'반가워'],[/무섭$/,'무서워'],[/춥$/,'추워'],[/덥$/,'더워'],[/어렵$/,'어려워'],[/쉽$/,'쉬워'],[/귀엽$/,'귀여워'],[/아프$/,'아파'],[/고프$/,'고파'],[/슬프$/,'슬퍼'],[/기쁘$/,'기뻐'],[/예쁘$/,'예뻐'],[/바쁘$/,'바빠'],[/재밌$/,'재밌어'],[/모르$/,'몰라'],[/알$/,'알아'],[/듣$/,'들어'],[/걷$/,'걸어'],[/돕$/,'도와'],[/이$/,'이어']];
+  for(const[r,x]of IR)if(r.test(b))return b.replace(r,x);
+  const c=b.slice(-1),k=c.charCodeAt(0)-H0,jo=k%28,ju=Math.floor(k/28)%21,ch=Math.floor(k/588);
+  if(jo===20)return b+'어';
+  if(jo)return b+aeo(c);
+  const mk=j=>String.fromCharCode(H0+ch*588+j*28);
+  const M={8:9,13:14,20:6,11:10,18:4};
+  if(ju in M)return b.slice(0,-1)+mk(M[ju]);
+  return b;
+}
+function quot(w,pol){
+  if(pol){
+    const P=quotPol(w);if(P)return P;
+  }
   if(/[?!.~]라고$/.test(w))return w.replace(/라고$/,'');
-  if(!/아니라고$/.test(w)&&/(니|냐|까|래|네|요|죠|야)라고$/.test(w))return endMark(w.replace(/라고$/,''));
+  if(!/아니라고$/.test(w)&&(/(니|냐|까|래|네|요|죠|야)라고$/.test(w)||/[^가]지라고$/.test(w)))return endMark(w.replace(/라고$/,''));
   if(/(?:느|니)?냐고$/.test(w))return w.replace(/(?:느|니)?냐고$/,'니?');
   if(/자고$/.test(w))return w.replace(/자고$/,'자!');
   if(/아니라고$/.test(w))return w.replace(/아니라고$/,'아니야.');
@@ -386,8 +402,30 @@ function quot(w){
   }
   return w;
 }
+function quotPol(w){
+  if(/[?!.~]라고$/.test(w))return w.replace(/라고$/,'');
+  if(!/아니라고$/.test(w)&&(/(니|냐|까|래|네|요|죠|야)라고$/.test(w)||/[^가]지라고$/.test(w)))return endMark(w.replace(/라고$/,''));
+  let m;
+  if(m=w.match(/^(.*?)(?:느|니)?냐고$/)){let b=m[1];if(/는$/.test(b))b=b.slice(0,-1);const r=banmal(b);return r?r+'요?':b+'나요?'}
+  if(m=w.match(/^(.*)자고$/)){const r=banmal(m[1]);return r?r+'요.':null}
+  if(/아니라고$/.test(w))return w.replace(/아니라고$/,'아니에요.');
+  if(/(주|달)라고$/.test(w))return w.replace(/(주|달)라고$/,'주세요.');
+  if(m=w.match(/^(.*)(?:으)?라고$/)){
+    if(/이라고$/.test(w)){const b=w.slice(0,-3);return b+(syl(b.slice(-1)).jong?'이에요.':'예요.')}
+    const r=banmal(m[1]);
+    if(r&&/(하|오|가|보|리|시|쉬|서|자|사|타|내|으)라고$/.test(w))return r+' 주세요.';
+    return w.replace(/라고$/,'예요.');
+  }
+  if(m=w.match(/^(.*)다고$/)){
+    let b=m[1];
+    if(/는$/.test(b))b=b.slice(0,-1);
+    else if(b&&/[가-힣]$/.test(b)&&syl(b.slice(-1)).jong===4&&!/(않|많|괜찮)$/.test(b)){const c=b.slice(-1);b=b.slice(0,-1)+String.fromCharCode(c.charCodeAt(0)-4)}
+    const r=banmal(b);return r?r+'요.':null;
+  }
+  return null;
+}
 function endMark(t){return /[.!?]$/.test(t)?t:t+(/(지|까|니|냐|나|래|어때|뭐야|누구야)$/.test(t)?'?':'.')}
-const SPEAKONLY=/^(말했다|말하였다|말한다|말했어요|했다|하였다|한다|했어요|물었다|물어보았다|물어봤다|묻는다|대답했다|대답한다|이야기했다|얘기했다)$/;
+const SPEAKONLY=/^(여쭈었다|여쭈어보았다|여쭈어봤다|여쭤보았다|여쭤봤다|여쭈어본다|여쭤본다|여쭌다|여쭈었어요|여쭤봤어요|물으셨다|물으신다|물어보셨다|말씀드렸다|말씀드린다|말씀하셨다|말씀하신다|말씀하였다|대답하셨다|대답하신다|대답해드렸다|대답드렸다|외치셨다|소리치셨다|하셨다|하신다|말했다|말하였다|말한다|말했어요|했다|하였다|한다|했어요|물었다|물어보았다|물어봤다|묻는다|대답했다|대답한다|이야기했다|얘기했다)$/;
 const EXPR=/(웃|울|외치|외쳤|소리|중얼|투덜|한숨|끄덕|박수|손뼉|비명|대꾸|속삭|생각|약속|부탁|소곤|화를|흔들|윙크|눈물|미소)/;
 function parseIndirect(s){
   const n=s.replace(/[.!?]+$/,'').trim(),W=n.split(/\s+/),v=W[W.length-1];
@@ -438,20 +476,28 @@ function parseIndirect(s){
   });
   let x;
   if(direct)x=endMark(out.join(' ').replace(/[,\s]+$/,''));
-  else{out.pop();out.push(quot(W[k]));x=out.join(' ')}
+  const pol=POLV.test(tail)||pre.some(w=>/께$/.test(w));
+  if(!direct){out.pop();out.push(quot(W[k],pol));x=out.join(' ')}
   if(!x.replace(/[.!?]/g,'').trim())return null;
-  if(/^(물었다|물어보았다|물어봤다|묻는다)$/.test(v)&&/\.$/.test(x))x=x.replace(/\.$/,'?');
+  if(/^(물었다|물어보았다|물어봤다|묻는다|여쭈었다|여쭈어보았다|여쭈어봤다|여쭤보았다|여쭤봤다|여쭈어본다|여쭤본다|여쭌다|여쭈었어요|여쭤봤어요|물으셨다|물으신다|물어보셨다)$/.test(v)&&!/자고$/.test(W[k])&&/\.$/.test(x))x=x.replace(/\.$/,'?');
   const tn=/생각/.test(tail)?'속으로':tone(tail);
+  if(tn==='속으로')x="'"+x.replace(/^'|'$/g,'')+"'";
   const mid=W.slice(k+1,-1);
   let act;
   if(tn)act=mid.filter(w=>!/^(크게|작게|조용히|소리를|소리)$/.test(w)).join(' ');
   else if(SPEAKONLY.test(v))act=mid.join(' ');
   else act=myeo(tail);
-  const dir=[to?to+'에게':'',tn,dirs.join(' '),act].filter(Boolean).join(', ');
+  const dir=[to?to+(pol?'께':'에게'):'',tn,dirs.join(' '),act].filter(Boolean).join(', ');
   return{who,to,x,dir};
 }
+function thinkLine(n,who,g,words){
+  let dir=cleanDir(n,who),x=words;
+  if(/생각/.test(n)){if(!/속으로/.test(dir))dir=['속으로',dir].filter(Boolean).join(', ');x="'"+words+"'"}
+  else if(POLV.test(n)&&/께/.test(n))dir=dir;
+  return{t:'d',who:who||'',g,dir,x};
+}
 /* 따옴표 없는 대사 알아보기 */
-const INTRO=/(말한다|말했다|말하였다|말했어요|말해요|묻는다|물었다|물어본다|물어보았다|물어봤다|대답한다|대답했다|외친다|외쳤다|소리친다|소리쳤다|소리를\s?지른다|소리를\s?질렀다|속삭인다|속삭였다|중얼거린다|중얼거렸다|투덜거린다|투덜거렸다|말을\s?건넨다|말을\s?건넸다|말을\s?꺼낸다|말을\s?꺼냈다)$/;
+const INTRO=/(생각했다|생각한다|생각하였다|생각했어요|여쭈었다|여쭈어보았다|여쭈어봤다|여쭤보았다|여쭤봤다|여쭈어본다|여쭤본다|여쭌다|여쭈었어요|여쭤봤어요|물으셨다|물으신다|물어보셨다|말씀드렸다|말씀드린다|말씀하셨다|말씀하신다|말씀하였다|대답하셨다|대답하신다|대답해드렸다|대답드렸다|외치셨다|소리치셨다|말한다|말했다|말하였다|말했어요|말해요|묻는다|물었다|물어본다|물어보았다|물어봤다|대답한다|대답했다|외친다|외쳤다|소리친다|소리쳤다|소리를\s?지른다|소리를\s?질렀다|속삭인다|속삭였다|중얼거린다|중얼거렸다|투덜거린다|투덜거렸다|말을\s?건넨다|말을\s?건넸다|말을\s?꺼낸다|말을\s?꺼냈다)$/;
 function speechLike(s){
   s=String(s||'').trim();
   if(!s||/["']/.test(s))return false;
